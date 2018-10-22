@@ -1445,6 +1445,14 @@ static int cam_ife_mgr_acquire_hw(void *hw_mgr_priv,
         in_port = memdup_user((void __user *)isp_resource[i].res_hdl,
             isp_resource[i].length);
         if (!IS_ERR(in_port)) {
+            if (in_port->num_out_res > CAM_IFE_HW_OUT_RES_MAX) {
+                CAM_ERR(CAM_ISP, "too many output res %d",
+                    in_port->num_out_res);
+                rc = -EINVAL;
+                kfree(in_port);
+                goto free_res;
+            }
+
             rc = cam_ife_mgr_acquire_hw_for_ctx(ife_ctx, in_port,
                 &num_pix_port_per_in, &num_rdi_port_per_in);
             total_pix_port += num_pix_port_per_in;
