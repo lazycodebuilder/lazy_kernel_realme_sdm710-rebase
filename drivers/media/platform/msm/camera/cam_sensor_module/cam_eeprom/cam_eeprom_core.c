@@ -426,7 +426,8 @@ static int32_t cam_eeprom_parse_memory_map(
 	struct cam_cmd_unconditional_wait *i2c_uncond_wait = NULL;
 
 	generic_op_code = cmm_hdr->third_byte;
-	if (*num_map >= MSM_EEPROM_MAX_MEM_MAP_CNT) {
+	if (*num_map >=
+		(MSM_EEPROM_MEMORY_MAP_MAX_SIZE * MSM_EEPROM_MAX_MEM_MAP_CNT)) {
 		CAM_ERR(CAM_EEPROM, "not enough buffer");
 		return -EINVAL;
 	}
@@ -435,7 +436,9 @@ static int32_t cam_eeprom_parse_memory_map(
 		i2c_random_wr = (struct cam_cmd_i2c_random_wr *)cmd_buf;
 
 		if (i2c_random_wr->header.count == 0 ||
-		    i2c_random_wr->header.count >= MSM_EEPROM_MAX_MEM_MAP_CNT ||
+			i2c_random_wr->header.count >=
+			(MSM_EEPROM_MEMORY_MAP_MAX_SIZE *
+			MSM_EEPROM_MAX_MEM_MAP_CNT) ||
 		    (size_t)*num_map > U16_MAX - i2c_random_wr->header.count) {
 			CAM_ERR(CAM_EEPROM, "OOB Error");
 			return -EINVAL;
