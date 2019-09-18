@@ -1,4 +1,4 @@
-/* Copyright (c) 2017-2018, The Linux Foundation. All rights reserved.
+/* Copyright (c) 2017-2019, The Linux Foundation. All rights reserved.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -26,6 +26,7 @@
 #include <linux/timer.h>
 #include <linux/kernel.h>
 #include <linux/platform_device.h>
+#include <linux/mutex.h>
 #include <media/cam_sensor.h>
 #include <media/v4l2-event.h>
 #include <media/v4l2-ioctl.h>
@@ -214,6 +215,7 @@ struct cci_device {
 	#ifdef VENDOR_EDIT
 	/*Added by houyujun@Camera 20180616 for cci sync*/
 	struct mutex cci_lock;
+	struct mutex init_mutex;
 	#endif
 	enum cam_cci_state_t cci_state;
 	struct cam_cci_i2c_queue_info
