@@ -1153,9 +1153,9 @@ static long pipe_set_size(struct pipe_inode_info *pipe, unsigned long arg)
 			size > pipe_max_size && !capable(CAP_SYS_RESOURCE) && !is_critial_process(current))
     #endif /* VENDOR_EDIT */
 		return -EPERM;
-    #ifndef VENDOR_EDIT
-    user_bufs = account_pipe_buffers(pipe->user, pipe->buffers, nr_pages);
+	user_bufs = account_pipe_buffers(pipe->user, pipe->buffers, nr_pages);
 
+    #ifndef VENDOR_EDIT
     if (nr_pages > pipe->buffers &&
 			(too_many_pipe_buffers_hard(user_bufs) ||
 			 too_many_pipe_buffers_soft(user_bufs)) &&
