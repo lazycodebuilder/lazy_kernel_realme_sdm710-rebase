@@ -1,4 +1,4 @@
-/* Copyright (c) 2017-2019, 2021 The Linux Foundation. All rights reserved.
+/* Copyright (c) 2017-2018, The Linux Foundation. All rights reserved.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -999,198 +999,197 @@ void cam_actuator_shutdown(struct cam_actuator_ctrl_t *a_ctrl)
 int32_t cam_actuator_driver_cmd(struct cam_actuator_ctrl_t *a_ctrl,
     void *arg)
 {
-	int rc = 0;
-	struct cam_control *cmd = (struct cam_control *)arg;
-	struct cam_actuator_soc_private *soc_private = NULL;
-	struct cam_sensor_power_ctrl_t  *power_info = NULL;
+    int rc = 0;
+    struct cam_control *cmd = (struct cam_control *)arg;
 
-	if (!a_ctrl || !cmd) {
-		CAM_ERR(CAM_ACTUATOR, "Invalid Args");
-		return -EINVAL;
-	}
+    if (!a_ctrl || !cmd) {
+        CAM_ERR(CAM_ACTUATOR, " Invalid Args");
+        return -EINVAL;
+    }
 
-	soc_private =
-		(struct cam_actuator_soc_private *)a_ctrl->soc_info.soc_private;
+    if (cmd->handle_type != CAM_HANDLE_USER_POINTER) {
+        CAM_ERR(CAM_ACTUATOR, "Invalid handle type: %d",
+        	cmd->handle_type);
+        return -EINVAL;
+    }
 
-	power_info = &soc_private->power_info;
+    CAM_DBG(CAM_ACTUATOR, "Opcode to Actuator: %d", cmd->op_code);
 
-	if (cmd->handle_type != CAM_HANDLE_USER_POINTER) {
-		CAM_ERR(CAM_ACTUATOR, "Invalid handle type: %d",
-			cmd->handle_type);
-		return -EINVAL;
-	}
+    mutex_lock(&(a_ctrl->actuator_mutex));
+    switch (cmd->op_code) {
+    case CAM_ACQUIRE_DEV: {
+        struct cam_sensor_acquire_dev actuator_acq_dev;
+        struct cam_create_dev_hdl bridge_params;
 
-	CAM_DBG(CAM_ACTUATOR, "Opcode to Actuator: %d", cmd->op_code);
+        if (a_ctrl->bridge_intf.device_hdl != -1) {
+        	CAM_ERR(CAM_ACTUATOR, "Device is already acquired");
+        	rc = -EINVAL;
+        	goto release_mutex;
+        }
+        rc = copy_from_user(&actuator_acq_dev,
+        	(void __user *) cmd->handle,
+        	sizeof(actuator_acq_dev));
+        if (rc < 0) {
+        	CAM_ERR(CAM_ACTUATOR, "Failed Copying from user\n");
+        	goto release_mutex;
+        }
 
-	mutex_lock(&(a_ctrl->actuator_mutex));
-	switch (cmd->op_code) {
-	case CAM_ACQUIRE_DEV: {
-		struct cam_sensor_acquire_dev actuator_acq_dev;
-		struct cam_create_dev_hdl bridge_params;
+        bridge_params.session_hdl = actuator_acq_dev.session_handle;
+        bridge_params.ops = &a_ctrl->bridge_intf.ops;
+        bridge_params.v4l2_sub_dev_flag = 0;
+        bridge_params.media_entity_flag = 0;
+        bridge_params.priv = a_ctrl;
 
-		if (a_ctrl->bridge_intf.device_hdl != -1) {
-			CAM_ERR(CAM_ACTUATOR, "Device is already acquired");
-			rc = -EINVAL;
-			goto release_mutex;
-		}
-		rc = copy_from_user(&actuator_acq_dev,
-			u64_to_user_ptr(cmd->handle),
-			sizeof(actuator_acq_dev));
-		if (rc < 0) {
-			CAM_ERR(CAM_ACTUATOR, "Failed Copying from user\n");
-			goto release_mutex;
-		}
+        actuator_acq_dev.device_handle =
+        	cam_create_device_hdl(&bridge_params);
+        a_ctrl->bridge_intf.device_hdl = actuator_acq_dev.device_handle;
+        a_ctrl->bridge_intf.session_hdl =
+        	actuator_acq_dev.session_handle;
 
-		bridge_params.session_hdl = actuator_acq_dev.session_handle;
-		bridge_params.ops = &a_ctrl->bridge_intf.ops;
-		bridge_params.v4l2_sub_dev_flag = 0;
-		bridge_params.media_entity_flag = 0;
-		bridge_params.priv = a_ctrl;
+        CAM_DBG(CAM_ACTUATOR, "Device Handle: %d",
+        	actuator_acq_dev.device_handle);
+        if (copy_to_user((void __user *) cmd->handle, &actuator_acq_dev,
+        	sizeof(struct cam_sensor_acquire_dev))) {
+        	CAM_ERR(CAM_ACTUATOR, "Failed Copy to User");
+        	rc = -EFAULT;
+        	goto release_mutex;
+        }
 
-		actuator_acq_dev.device_handle =
-			cam_create_device_hdl(&bridge_params);
-		if (actuator_acq_dev.device_handle <= 0) {
-			rc = -EFAULT;
-			CAM_ERR(CAM_ACTUATOR, "Can not create device handle");
-			goto release_mutex;
-		}
-		a_ctrl->bridge_intf.device_hdl = actuator_acq_dev.device_handle;
-		a_ctrl->bridge_intf.session_hdl =
-			actuator_acq_dev.session_handle;
+        a_ctrl->cam_act_state = CAM_ACTUATOR_ACQUIRE;
+    }
+        break;
+    case CAM_RELEASE_DEV: {
+        if (a_ctrl->cam_act_state == CAM_ACTUATOR_START) {
+        	rc = -EINVAL;
+        	CAM_WARN(CAM_ACTUATOR,
+        		"Cant release actuator: in start state");
+        	goto release_mutex;
+        }
 
-		CAM_DBG(CAM_ACTUATOR, "Device Handle: %d",
-			actuator_acq_dev.device_handle);
-		if (copy_to_user(u64_to_user_ptr(cmd->handle),
-			&actuator_acq_dev,
-			sizeof(struct cam_sensor_acquire_dev))) {
-			CAM_ERR(CAM_ACTUATOR, "Failed Copy to User");
-			rc = -EFAULT;
-			goto release_mutex;
-		}
+        if (a_ctrl->cam_act_state == CAM_ACTUATOR_CONFIG) {
+        	rc = cam_actuator_power_down(a_ctrl);
+        	if (rc < 0) {
+        		CAM_ERR(CAM_ACTUATOR,
+        			"Actuator Power down failed");
+        		goto release_mutex;
+        	}
+        }
 
-		a_ctrl->cam_act_state = CAM_ACTUATOR_ACQUIRE;
-	}
-		break;
-	case CAM_RELEASE_DEV: {
-		if (a_ctrl->cam_act_state == CAM_ACTUATOR_START) {
-			rc = -EINVAL;
-			CAM_WARN(CAM_ACTUATOR,
-				"Cant release actuator: in start state");
-			goto release_mutex;
-		}
+        if (a_ctrl->bridge_intf.device_hdl == -1) {
+        	CAM_ERR(CAM_ACTUATOR, "link hdl: %d device hdl: %d",
+        		a_ctrl->bridge_intf.device_hdl,
+        		a_ctrl->bridge_intf.link_hdl);
+        	rc = -EINVAL;
+        	goto release_mutex;
+        }
+        rc = cam_destroy_device_hdl(a_ctrl->bridge_intf.device_hdl);
+        if (rc < 0)
+        	CAM_ERR(CAM_ACTUATOR, "destroying the device hdl");
+        a_ctrl->bridge_intf.device_hdl = -1;
+        a_ctrl->bridge_intf.link_hdl = -1;
+        a_ctrl->bridge_intf.session_hdl = -1;
+        a_ctrl->cam_act_state = CAM_ACTUATOR_INIT;
+    }
+        break;
+    case CAM_QUERY_CAP: {
+        struct cam_actuator_query_cap actuator_cap = {0};
 
-		if (a_ctrl->cam_act_state == CAM_ACTUATOR_CONFIG) {
-			rc = cam_actuator_power_down(a_ctrl);
-			if (rc < 0) {
-				CAM_ERR(CAM_ACTUATOR,
-					"Actuator Power down failed");
-				goto release_mutex;
-			}
-		}
+        actuator_cap.slot_info = a_ctrl->soc_info.index;
+        if (copy_to_user((void __user *) cmd->handle, &actuator_cap,
+        	sizeof(struct cam_actuator_query_cap))) {
+        	CAM_ERR(CAM_ACTUATOR, "Failed Copy to User");
+        	rc = -EFAULT;
+        	goto release_mutex;
+        }
+    }
+        break;
+    case CAM_START_DEV: {
+        if (a_ctrl->cam_act_state != CAM_ACTUATOR_CONFIG) {
+        	rc = -EINVAL;
+        	CAM_WARN(CAM_ACTUATOR,
+        	"Not in right state to start : %d",
+        	a_ctrl->cam_act_state);
+        	goto release_mutex;
+        }
+        a_ctrl->cam_act_state = CAM_ACTUATOR_START;
+    }
+        break;
+    case CAM_STOP_DEV: {
+        struct i2c_settings_array *i2c_set = NULL;
+        int i;
 
-		if (a_ctrl->bridge_intf.device_hdl == -1) {
-			CAM_ERR(CAM_ACTUATOR, "link hdl: %d device hdl: %d",
-				a_ctrl->bridge_intf.device_hdl,
-				a_ctrl->bridge_intf.link_hdl);
-			rc = -EINVAL;
-			goto release_mutex;
-		}
-		rc = cam_destroy_device_hdl(a_ctrl->bridge_intf.device_hdl);
-		if (rc < 0)
-			CAM_ERR(CAM_ACTUATOR, "destroying the device hdl");
-		a_ctrl->bridge_intf.device_hdl = -1;
-		a_ctrl->bridge_intf.link_hdl = -1;
-		a_ctrl->bridge_intf.session_hdl = -1;
-		a_ctrl->cam_act_state = CAM_ACTUATOR_INIT;
-		kfree(power_info->power_setting);
-		kfree(power_info->power_down_setting);
-		power_info->power_setting = NULL;
-		power_info->power_down_setting = NULL;
-		power_info->power_down_setting_size = 0;
-		power_info->power_setting_size = 0;
-	}
-		break;
-	case CAM_QUERY_CAP: {
-		struct cam_actuator_query_cap actuator_cap = {0};
+        if (a_ctrl->cam_act_state != CAM_ACTUATOR_START) {
+        	rc = -EINVAL;
+        	CAM_WARN(CAM_ACTUATOR,
+        	"Not in right state to stop : %d",
+        	a_ctrl->cam_act_state);
+        	goto release_mutex;
+        }
 
-		actuator_cap.slot_info = a_ctrl->soc_info.index;
-		if (copy_to_user(u64_to_user_ptr(cmd->handle),
-			&actuator_cap,
-			sizeof(struct cam_actuator_query_cap))) {
-			CAM_ERR(CAM_ACTUATOR, "Failed Copy to User");
-			rc = -EFAULT;
-			goto release_mutex;
-		}
-	}
-		break;
-	case CAM_START_DEV: {
-		if (a_ctrl->cam_act_state != CAM_ACTUATOR_CONFIG) {
-			rc = -EINVAL;
-			CAM_WARN(CAM_ACTUATOR,
-			"Not in right state to start : %d",
-			a_ctrl->cam_act_state);
-			goto release_mutex;
-		}
-		a_ctrl->cam_act_state = CAM_ACTUATOR_START;
-	}
-		break;
-	case CAM_STOP_DEV: {
-		struct i2c_settings_array *i2c_set = NULL;
-		int i;
+        for (i = 0; i < MAX_PER_FRAME_ARRAY; i++) {
+        	i2c_set = &(a_ctrl->i2c_data.per_frame[i]);
 
-		if (a_ctrl->cam_act_state != CAM_ACTUATOR_START) {
-			rc = -EINVAL;
-			CAM_WARN(CAM_ACTUATOR,
-			"Not in right state to stop : %d",
-			a_ctrl->cam_act_state);
-			goto release_mutex;
-		}
+        	if (i2c_set->is_settings_valid == 1) {
+        		rc = delete_request(i2c_set);
+        		if (rc < 0)
+        			CAM_ERR(CAM_SENSOR,
+        				"delete request: %lld rc: %d",
+        				i2c_set->request_id, rc);
+        	}
+        }
+        a_ctrl->cam_act_state = CAM_ACTUATOR_CONFIG;
+    }
+        break;
+    case CAM_CONFIG_DEV: {
+        a_ctrl->setting_apply_state =
+        	ACT_APPLY_SETTINGS_LATER;
+        rc = cam_actuator_i2c_pkt_parse(a_ctrl, arg);
+        if (rc < 0) {
+        	CAM_ERR(CAM_ACTUATOR, "Failed in actuator Parsing");
+        	goto release_mutex;
+        }
 
-		for (i = 0; i < MAX_PER_FRAME_ARRAY; i++) {
-			i2c_set = &(a_ctrl->i2c_data.per_frame[i]);
+        if (a_ctrl->setting_apply_state ==
+        	ACT_APPLY_SETTINGS_NOW) {
+        	rc = cam_actuator_apply_settings(a_ctrl,
+        		&a_ctrl->i2c_data.init_settings);
+        	if (rc < 0)
+        		CAM_ERR(CAM_ACTUATOR,
+        			"Cannot apply Update settings");
 
-			if (i2c_set->is_settings_valid == 1) {
-				rc = delete_request(i2c_set);
-				if (rc < 0)
-					CAM_ERR(CAM_SENSOR,
-						"delete request: %lld rc: %d",
-						i2c_set->request_id, rc);
-			}
-		}
-		a_ctrl->cam_act_state = CAM_ACTUATOR_CONFIG;
-	}
-		break;
-	case CAM_CONFIG_DEV: {
-		a_ctrl->setting_apply_state =
-			ACT_APPLY_SETTINGS_LATER;
-		rc = cam_actuator_i2c_pkt_parse(a_ctrl, arg);
-		if (rc < 0) {
-			CAM_ERR(CAM_ACTUATOR, "Failed in actuator Parsing");
-			goto release_mutex;
-		}
-
-		if (a_ctrl->setting_apply_state ==
-			ACT_APPLY_SETTINGS_NOW) {
-			rc = cam_actuator_apply_settings(a_ctrl,
-				&a_ctrl->i2c_data.init_settings);
-			if (rc < 0)
-				CAM_ERR(CAM_ACTUATOR,
-					"Cannot apply Update settings");
-
-			/* Delete the request even if the apply is failed */
-			rc = delete_request(&a_ctrl->i2c_data.init_settings);
-			if (rc < 0) {
-				CAM_ERR(CAM_ACTUATOR,
-					"Failed in Deleting the Init Pkt: %d",
-					rc);
-				goto release_mutex;
-			}
-		}
-	}
-		break;
-	default:
-		CAM_ERR(CAM_ACTUATOR, "Invalid Opcode %d", cmd->op_code);
-	}
+        	/* Delete the request even if the apply is failed */
+        	rc = delete_request(&a_ctrl->i2c_data.init_settings);
+        	if (rc < 0) {
+        		CAM_ERR(CAM_ACTUATOR,
+        			"Failed in Deleting the Init Pkt: %d",
+        			rc);
+        		goto release_mutex;
+        	}
+        }
+    }
+        break;
+#if 0
+#ifdef VENDOR_EDIT
+    case CAM_VENDOR_DATA: {
+        struct cam_iris_setting vendor_cap;
+        rc = copy_from_user(&vendor_cap,
+        	(void __user *) cmd->handle,
+        	sizeof(struct cam_iris_setting));
+        if (rc < 0) {
+        	CAM_ERR(CAM_ACTUATOR, "Failed Copy from User");
+        }
+        actuator_iris_control(a_ctrl, &vendor_cap);
+        if (copy_to_user((void __user *) cmd->handle, &vendor_cap,
+        	sizeof(struct cam_iris_setting))) {
+        	CAM_ERR(CAM_ACTUATOR, "Failed Copy to User");
+        }
+    }
+        break;
+#endif
+#endif
+    default:
+        CAM_ERR(CAM_ACTUATOR, "Invalid Opcode %d", cmd->op_code);
+    }
 
 release_mutex:
     mutex_unlock(&(a_ctrl->actuator_mutex));
