@@ -45,7 +45,7 @@ int upload_touchpanel_kevent_data(unsigned char *payload)
     mutex_lock(&touchpanel_kevent_lock);
 
     oplus_kevent_fb(FB_TP, KEVENT_EVENT_ID, payload);
-    TPD_DETAIL("%s Proactively report to user:%s\n", payload);
+    TPD_DETAIL("%s Proactively report to user:%s\n", __func__, payload);
 
     mutex_unlock(&touchpanel_kevent_lock);
 
