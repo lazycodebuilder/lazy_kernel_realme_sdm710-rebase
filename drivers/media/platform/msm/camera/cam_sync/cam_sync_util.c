@@ -165,7 +165,6 @@ int cam_sync_init_group_object(struct sync_table_row *table,
 				SYNC_LIST_CLEAN_ALL, 0);
 			cam_sync_util_cleanup_children_list(row,
 				SYNC_LIST_CLEAN_ALL, 0);
-			spin_unlock_bh(&sync_dev->row_spinlocks[sync_objs[i]]);
 			return -ENOMEM;
 		}
 		parent_info->sync_id = idx;
