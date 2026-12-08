@@ -184,7 +184,7 @@ static int cam_flash_ops(struct cam_flash_ctrl *flash_ctrl,
 	if (flash_ctrl->switch_trigger)
 		cam_res_mgr_led_trigger_event(
 			flash_ctrl->switch_trigger,
-			LED_SWITCH_ON);
+			(enum led_brightness)LED_SWITCH_ON);
 
 	return 0;
 }
@@ -212,7 +212,7 @@ int cam_flash_off(struct cam_flash_ctrl *flash_ctrl)
 
 	if (flash_ctrl->switch_trigger)
 		cam_res_mgr_led_trigger_event(flash_ctrl->switch_trigger,
-			LED_SWITCH_OFF);
+			(enum led_brightness)LED_SWITCH_OFF);
 
 	flash_ctrl->flash_state = CAM_FLASH_STATE_START;
 	return 0;
@@ -324,8 +324,7 @@ static int delete_req(struct cam_flash_ctrl *fctrl, uint64_t req_id)
 			flash_data = &fctrl->per_frame[i];
 			if ((del_req_id ==
 				flash_data->cmn_attr.request_id) &&
-				(flash_data->cmn_attr.
-					is_settings_valid == 1)) {
+				(flash_data->cmn_attr.is_settings_valid == 1)) {
 				CAM_DBG(CAM_FLASH, "Deleting request[%d] %llu",
 					i, flash_data->cmn_attr.request_id);
 				flash_data->cmn_attr.request_id = 0;
