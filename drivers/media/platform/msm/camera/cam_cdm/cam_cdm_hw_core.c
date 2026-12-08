@@ -792,8 +792,7 @@ int cam_hw_cdm_init(void *hw_priv,
 	 * as a workaround.
 	 */
 	if (time_left <= 0) {
-		CAM_ERR(CAM_CDM, "CDM HW reset Wait failed time_left=%ld",
-			time_left);
+		pr_err("CDM HW reset Wait failed time_left=%ld\n", time_left);
 		time_left = 1;
 	}
 
