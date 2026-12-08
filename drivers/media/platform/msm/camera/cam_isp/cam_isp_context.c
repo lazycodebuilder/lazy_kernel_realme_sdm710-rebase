@@ -377,7 +377,8 @@ static int __cam_isp_ctx_handle_buf_done_in_activated_state(
 
 		if (!bubble_state) {
 			CAM_DBG(CAM_ISP,
-				"Sync with success: req %lld res 0x%x fd 0x%x",
+				"Sync with success:ctx id:%d req %lld res 0x%x fd 0x%x",
+				ctx_isp->base->ctx_id,
 				req->request_id,
 				req_isp->fence_map_out[j].resource_handle,
 				req_isp->fence_map_out[j].sync_id);
@@ -488,7 +489,8 @@ static void __cam_isp_ctx_send_sof_timestamp(
 	req_msg.u.frame_msg.sof_status = sof_event_status;
 
 	CAM_DBG(CAM_ISP,
-		"request id:%lld frame number:%lld SOF time stamp:0x%llx",
+		"ctx id: %d request id:%lld frame number:%lld SOF time stamp:0x%llx",
+		 ctx_isp->base->ctx_id,
 		 request_id, ctx_isp->frame_id,
 		ctx_isp->sof_timestamp_val);
 	CAM_DBG(CAM_ISP, "sof status:%d", sof_event_status);
@@ -729,7 +731,7 @@ static int __cam_isp_ctx_epoch_in_applied(struct cam_isp_context *ctx_isp,
 		list);
 	req_isp = (struct cam_isp_ctx_req *)req->req_priv;
 
-	CAM_DBG(CAM_ISP, "Report Bubble flag %d", req_isp->bubble_report);
+	CAM_ERR(CAM_ISP, "Report Bubble flag %d", req_isp->bubble_report);
 	if (req_isp->bubble_report && ctx->ctx_crm_intf &&
 		ctx->ctx_crm_intf->notify_err) {
 		struct cam_req_mgr_error_notify notify;
@@ -1244,7 +1246,10 @@ static int __cam_isp_ctx_apply_req_in_activated_state(
 	cfg.hw_update_entries = req_isp->cfg;
 	cfg.num_hw_update_entries = req_isp->num_cfg;
 	cfg.priv  = &req_isp->hw_update_data;
+#ifdef VENDOR_EDIT
+	/*Xinlan.He@Camera case 03543839 for issue config done completion timeout*/
 	cfg.init_packet = 0;
+#endif
 
 	rc = ctx->hw_mgr_intf->hw_config(ctx->hw_mgr_intf->hw_mgr_priv, &cfg);
 	if (rc) {
@@ -2000,7 +2005,7 @@ static int __cam_isp_ctx_release_dev_in_top_state(struct cam_context *ctx,
 	ctx->state = CAM_CTX_AVAILABLE;
 
 	trace_cam_context_state("ISP", ctx);
-	CAM_DBG(CAM_ISP, "next state %d", ctx->state);
+	CAM_DBG(CAM_ISP, "ctx_id:%d next state %d", ctx->ctx_id, ctx->state);
 	return rc;
 }
 
@@ -2258,7 +2263,7 @@ static int __cam_isp_ctx_acquire_dev_in_available(struct cam_context *ctx,
 	ctx->state = CAM_CTX_ACQUIRED;
 
 	trace_cam_context_state("ISP", ctx);
-	CAM_DBG(CAM_ISP, "Acquire success.");
+	CAM_DBG(CAM_ISP, "Acquire success.ctx_id:%d", ctx->ctx_id);
 	kfree(isp_res);
 	return rc;
 
@@ -2375,7 +2380,10 @@ static int __cam_isp_ctx_start_dev_in_ready(struct cam_context *ctx,
 	arg.hw_update_entries = req_isp->cfg;
 	arg.num_hw_update_entries = req_isp->num_cfg;
 	arg.priv  = &req_isp->hw_update_data;
+#ifdef VENDOR_EDIT
+	/*Xinlan.He@Camera case 03543839 for issue config done completion timeout*/
 	arg.init_packet = 1;
+#endif
 
 	ctx_isp->frame_id = 0;
 	ctx_isp->active_req_cnt = 0;
@@ -2398,7 +2406,7 @@ static int __cam_isp_ctx_start_dev_in_ready(struct cam_context *ctx,
 		trace_cam_context_state("ISP", ctx);
 		goto end;
 	}
-	CAM_DBG(CAM_ISP, "start device success");
+	CAM_DBG(CAM_ISP, "start device success ctx_id:%d", ctx->ctx_id);
 end:
 	return rc;
 }
@@ -2476,7 +2484,7 @@ static int __cam_isp_ctx_stop_dev_in_activated_unlock(
 	ctx_isp->active_req_cnt = 0;
 	ctx_isp->reported_req_id = 0;
 
-	CAM_DBG(CAM_ISP, "next state %d", ctx->state);
+	CAM_DBG(CAM_ISP, "ctx_id:%d next state %d",ctx->ctx_id, ctx->state);
 	return rc;
 }
 
@@ -2537,6 +2545,24 @@ static int __cam_isp_ctx_link_resume(struct cam_context *ctx)
 	return rc;
 }
 
+#ifdef VENDOR_EDIT
+static int set_sync_mode(struct cam_context *ctx)
+{
+	int rc = -1;
+	struct cam_isp_hw_cmd_args   hw_cmd_args;
+	struct cam_isp_context      *ctx_isp =
+		(struct cam_isp_context *) ctx->ctx_priv;
+
+	hw_cmd_args.ctxt_to_hw_map = ctx_isp->hw_ctx;
+	hw_cmd_args.cmd_type =
+			CAM_ISP_HW_MGR_CMD_SET_SYNC_MODE;
+	rc = ctx->hw_mgr_intf->hw_cmd(ctx->hw_mgr_intf->hw_mgr_priv,
+		&hw_cmd_args);
+
+	return rc;
+}
+#endif
+
 static int __cam_isp_ctx_process_evt(struct cam_context *ctx,
 	struct cam_req_mgr_link_evt_data *link_evt_data)
 {
@@ -2552,6 +2578,12 @@ static int __cam_isp_ctx_process_evt(struct cam_context *ctx,
 	case CAM_REQ_MGR_LINK_EVT_RESUME:
 		__cam_isp_ctx_link_resume(ctx);
 		break;
+	#ifdef VENDOR_EDIT
+	case CAM_REQ_MGR_SYNC_SKIP_REQ:
+		CAM_INFO(CAM_ISP,"SKIP req received");
+		set_sync_mode(ctx);
+		break;
+	#endif
 	default:
 		CAM_WARN(CAM_ISP, "Unknown event from CRM");
 		break;
@@ -2587,8 +2619,8 @@ static int __cam_isp_ctx_apply_req(struct cam_context *ctx,
 		(struct cam_isp_context *) ctx->ctx_priv;
 
 	trace_cam_apply_req("ISP", apply->request_id);
-	CAM_DBG(CAM_ISP, "Enter: apply req in Substate %d request _id:%lld",
-		 ctx_isp->substate_activated, apply->request_id);
+	CAM_DBG(CAM_ISP, "Enter:ctx id:%d apply req in Substate %d request _id:%lld",
+	    ctx->ctx_id, ctx_isp->substate_activated, apply->request_id);
 	ctx_ops = &ctx_isp->substate_machine[ctx_isp->substate_activated];
 	if (ctx_ops->crm_ops.apply_req) {
 		rc = ctx_ops->crm_ops.apply_req(ctx, apply);
@@ -2679,6 +2711,9 @@ static struct cam_ctx_ops
 		.crm_ops = {
 			.unlink = __cam_isp_ctx_unlink_in_ready,
 			.flush_req = __cam_isp_ctx_flush_req_in_ready,
+			#ifdef VENDOR_EDIT
+			.process_evt = __cam_isp_ctx_process_evt,
+			#endif
 		},
 		.irq_ops = NULL,
 	},

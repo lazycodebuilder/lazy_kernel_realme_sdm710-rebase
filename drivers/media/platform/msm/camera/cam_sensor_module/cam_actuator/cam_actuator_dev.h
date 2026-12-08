@@ -124,6 +124,10 @@ struct cam_actuator_ctrl_t {
 	struct cam_actuator_query_cap act_info;
 	struct intf_params bridge_intf;
 	char device_name[20];
+#ifdef VENDOR_EDIT
+	struct cam_actuator_ctrl_t *piris_ctrl;
+	uint8_t is_check_firmware_update;
+#endif
 };
 
 #endif /* _CAM_ACTUATOR_DEV_H_ */

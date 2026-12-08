@@ -137,19 +137,44 @@ static int cam_flash_ops(struct cam_flash_ctrl *flash_ctrl,
         return -EINVAL;
     }
 
-	soc_private = (struct cam_flash_private_soc *)
-		flash_ctrl->soc_info.soc_private;
+    soc_private = (struct cam_flash_private_soc *)
+        flash_ctrl->soc_info.soc_private;
 
-	if (op == CAMERA_SENSOR_FLASH_OP_FIRELOW) {
-		for (i = 0; i < flash_ctrl->torch_num_sources; i++) {
-			if (flash_ctrl->torch_trigger[i]) {
-				max_current = soc_private->torch_max_current[i];
+/* add by likelong@camera 2017.11.20 force to turn on dual LED */
+#ifdef VENDOR_EDIT
+    if (op == CAMERA_SENSOR_FLASH_OP_FIRELOW) {
+        for (i = 0; i < flash_ctrl->torch_num_sources; i++) {
+            if (flash_data->led_current_ma[i]) {
+                if (i)
+                	flash_data->led_current_ma[i-1] =
+                	flash_data->led_current_ma[i];
+                else
+                	flash_data->led_current_ma[i+1] =
+                	flash_data->led_current_ma[i];
+                break;
+            }
+        }
+    } else if (op == CAMERA_SENSOR_FLASH_OP_FIREHIGH) {
+        for (i = 0; i < flash_ctrl->flash_num_sources; i++) {
+            if (flash_data->led_current_ma[i]) {
+                if (i)
+                	flash_data->led_current_ma[i-1] =
+                	flash_data->led_current_ma[i];
+                else
+                	flash_data->led_current_ma[i+1] =
+                	flash_data->led_current_ma[i];
+                break;
+            }
+        }
+    } else {
+        CAM_ERR(CAM_FLASH, "Wrong Operation: %d", op);
+    }
+#endif
 
-				if (flash_data->led_current_ma[i] <=
-					max_current)
-					curr = flash_data->led_current_ma[i];
-				else
-					curr = soc_private->torch_op_current[i];
+    if (op == CAMERA_SENSOR_FLASH_OP_FIRELOW) {
+        for (i = 0; i < flash_ctrl->torch_num_sources; i++) {
+            if (flash_ctrl->torch_trigger[i]) {
+                max_current = soc_private->torch_max_current[i];
 
                 if (flash_data->led_current_ma[i] <=
                 	max_current)
@@ -273,6 +298,21 @@ static int cam_flash_high(
 
     return rc;
 }
+
+#ifdef VENDOR_EDIT
+/*Add by hongbo.dai@Camera 20180319 for flash*/
+int cam_flash_on(struct cam_flash_ctrl *flash_ctrl,
+    struct cam_flash_frame_setting *flash_data,
+    int mode) {
+    int rc = 0;
+    if (mode == 0) {
+        rc = cam_flash_low(flash_ctrl, flash_data);
+    } else if (mode == 1) {
+        rc = cam_flash_high(flash_ctrl, flash_data);
+    }
+    return rc;
+}
+#endif
 
 static int delete_req(struct cam_flash_ctrl *fctrl, uint64_t req_id)
 {

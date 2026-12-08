@@ -31,8 +31,19 @@ static int cam_csiphy_notify_secure_mode(struct csiphy_device *csiphy_dev,
 {
 	struct scm_desc desc = {0};
 
-	if (offset >= CSIPHY_MAX_INSTANCES)
-		return -EINVAL;
+	/* Dynamically decide between two apis */
+	if (0) {
+		desc.arginfo = SCM_ARGS(2, SCM_VAL, SCM_VAL);
+		desc.args[0] = protect;
+		desc.args[1] = csiphy_dev->soc_info.index;
+
+		if (scm_call2(SCM_SIP_FNID(SCM_SVC_CAMERASS, SECURE_SYSCALL_ID),
+			&desc)) {
+			CAM_ERR(CAM_CSIPHY, "scm call to hypervisor failed");
+			return -EINVAL;
+		}
+	}
+
 	desc.arginfo = SCM_ARGS(2, SCM_VAL, SCM_VAL);
 	desc.args[0] = protect;
 	desc.args[1] = csiphy_dev->csiphy_cpas_cp_reg_mask[offset];
@@ -720,13 +731,15 @@ int32_t cam_csiphy_core_cfg(void *phy_dev,
 
 		if (csiphy_dev->acquire_count == 0)
 			csiphy_dev->csiphy_state = CAM_CSIPHY_INIT;
-
+		#ifdef VENDOR_EDIT_REALME
+                /*Xiaoyang.Huang@RM.Camera modify to fix combo mode issue,20190516*/
 		if (csiphy_dev->config_count == 0) {
 			CAM_DBG(CAM_CSIPHY, "reset csiphy_info");
 			csiphy_dev->csiphy_info.lane_mask = 0;
 			csiphy_dev->csiphy_info.lane_cnt = 0;
 			csiphy_dev->csiphy_info.combo_mode = 0;
 		}
+		#endif
 	}
 		break;
 	case CAM_CONFIG_DEV: {

@@ -468,7 +468,18 @@ void cam_hfi_disable_cpu(void __iomem *icp_base)
 	uint32_t data;
 	uint32_t val;
 	uint32_t try = 0;
+        #ifdef VENDOR_EDIT
+        /*weifeng.hua@Camera 201806014 add for reduce time for destory session, qcom patch*/
+        while (try < 50) {
+            data = cam_io_r_mb(icp_base + HFI_REG_A5_CSR_A5_STATUS);
+            CAM_DBG(CAM_HFI, "wfi status = %x\n", (int)data);
 
+            if (data & ICP_CSR_A5_STATUS_WFI)
+                break;
+            msleep(10);
+            try++;
+        }
+        #else
 	while (try < HFI_MAX_POLL_TRY) {
 		data = cam_io_r(icp_base + HFI_REG_A5_CSR_A5_STATUS);
 		CAM_DBG(CAM_HFI, "wfi status = %x\n", (int)data);
@@ -482,7 +493,7 @@ void cam_hfi_disable_cpu(void __iomem *icp_base)
 		msleep(100);
 		try++;
 	}
-
+        #endif
 	val = cam_io_r(icp_base + HFI_REG_A5_CSR_A5_CONTROL);
 	val &= ~(ICP_FLAG_CSR_A5_EN | ICP_FLAG_CSR_WAKE_UP_EN);
 	cam_io_w_mb(val, icp_base + HFI_REG_A5_CSR_A5_CONTROL);
@@ -578,6 +589,13 @@ int cam_hfi_resume(struct hfi_mem_info *hfi_mem,
 		icp_base + HFI_REG_QDSS_IOVA);
 	cam_io_w_mb((uint32_t)hfi_mem->qdss.len,
 		icp_base + HFI_REG_QDSS_IOVA_SIZE);
+#ifdef VENDOR_EDIT
+//zemin.lai add for qcom patch caseID03917490
+	cam_io_w_mb((uint32_t)hfi_mem->io_mem.iova,
+		icp_base + HFI_REG_IO_REGION_IOVA);
+	cam_io_w_mb((uint32_t)hfi_mem->io_mem.len,
+		icp_base + HFI_REG_IO_REGION_SIZE);
+#endif
 
 	return rc;
 }
@@ -759,6 +777,13 @@ int cam_hfi_init(uint8_t event_driven_mode, struct hfi_mem_info *hfi_mem,
 		icp_base + HFI_REG_QDSS_IOVA);
 	cam_io_w_mb((uint32_t)hfi_mem->qdss.len,
 		icp_base + HFI_REG_QDSS_IOVA_SIZE);
+#ifdef VENDOR_EDIT
+//zemin.lai add for qcom patch caseID03917490
+	cam_io_w_mb((uint32_t)hfi_mem->io_mem.iova,
+		icp_base + HFI_REG_IO_REGION_IOVA);
+	cam_io_w_mb((uint32_t)hfi_mem->io_mem.len,
+		icp_base + HFI_REG_IO_REGION_SIZE);
+#endif
 
 	hw_version = cam_io_r(icp_base + HFI_REG_A5_HW_VERSION);
 

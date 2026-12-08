@@ -281,7 +281,8 @@ static int cam_cpastop_disable_test_irq(struct cam_hw_info *cpas_hw)
 
 	return 0;
 }
-
+#ifndef VENDOR_EDIT
+/*delete by houyujun@Camera 20180608 for camera dump issue*/
 static int cam_cpastop_reset_irq(struct cam_hw_info *cpas_hw)
 {
 	int i;
@@ -304,7 +305,7 @@ static int cam_cpastop_reset_irq(struct cam_hw_info *cpas_hw)
 
 	return 0;
 }
-
+#endif
 static void cam_cpastop_notify_clients(struct cam_cpas *cpas_core,
 	struct cam_cpas_irq_data *irq_data)
 {
@@ -445,9 +446,10 @@ static irqreturn_t cam_cpastop_handle_irq(int irq_num, void *data)
 
 	if (TEST_IRQ_ENABLE)
 		cam_cpastop_disable_test_irq(cpas_hw);
-
+	#ifndef VENDOR_EDIT
+	/*delete by houyujun@Camera 20180608 for camera dump issue*/
 	cam_cpastop_reset_irq(cpas_hw);
-
+	#endif
 	queue_work(cpas_core->work_queue, &payload->work);
 done:
 	atomic_dec(&cpas_core->irq_count);
@@ -459,8 +461,10 @@ done:
 static int cam_cpastop_poweron(struct cam_hw_info *cpas_hw)
 {
 	int i;
-
+	#ifndef VENDOR_EDIT
+	/*delete by houyujun@Camera 20180608 for camera dump issue*/
 	cam_cpastop_reset_irq(cpas_hw);
+	#endif
 
 	for (i = 0; i < camnoc_info->specific_size; i++) {
 		if (camnoc_info->specific[i].enable) {

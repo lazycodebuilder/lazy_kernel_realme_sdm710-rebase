@@ -884,7 +884,7 @@ static int cam_vfe_bus_acquire_wm(
 			break;
 		case CAM_FORMAT_PLAIN16_12:
 			rsrc_data->en_cfg = 0x1;
-			rsrc_data->pack_fmt = 0x3;
+			rsrc_data->pack_fmt = 0x0;
 			rsrc_data->width = rsrc_data->width * 2;
 			rsrc_data->stride = rsrc_data->width;
 			break;

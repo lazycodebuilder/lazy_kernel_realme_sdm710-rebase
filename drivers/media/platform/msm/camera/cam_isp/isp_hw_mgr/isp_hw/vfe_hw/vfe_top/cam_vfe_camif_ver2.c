@@ -54,6 +54,9 @@ static int cam_vfe_camif_validate_pix_pattern(uint32_t pattern)
 	case CAM_ISP_PATTERN_YUV_YCRYCB:
 	case CAM_ISP_PATTERN_YUV_CBYCRY:
 	case CAM_ISP_PATTERN_YUV_CRYCBY:
+#ifdef VENDOR_EDIT
+	case CAM_ISP_PATTERN_BAYER_Y:
+#endif
 		rc = 0;
 		break;
 	default:
@@ -201,6 +204,13 @@ static int cam_vfe_camif_resource_start(
 {
 	struct cam_vfe_mux_camif_data       *rsrc_data;
 	uint32_t                             val = 0;
+#ifdef VENDOR_EDIT
+    uint32_t                             epoch0_irq_mask;
+    uint32_t                             epoch1_irq_mask;
+    uint32_t                             computed_epoch_line_cfg;
+    uint32_t                             camera_hw_version = 0;
+    int                                  rc = 0;
+#endif
 
 	if (!camif_res) {
 		CAM_ERR(CAM_ISP, "Error! Invalid input arguments");
@@ -239,11 +249,46 @@ static int cam_vfe_camif_resource_start(
 	cam_io_w_mb(0xFFFFFFFF, rsrc_data->mem_base +
 		rsrc_data->common_reg->module_ctrl[
 		CAM_VFE_TOP_VER2_MODULE_STATS]->cgc_ovd);
-
+#ifdef VENDOR_EDIT
+    /* get the HW version */
+    rc = cam_cpas_get_cpas_hw_version(&camera_hw_version);
+    if (rc) {
+        CAM_ERR(CAM_ISP, "Couldn't find HW version. rc: %d", rc);
+        return rc;
+    }
+    switch (camera_hw_version) {
+        case CAM_CPAS_TITAN_175_V101:
+        case CAM_CPAS_TITAN_175_V100:
+            epoch0_irq_mask = ((rsrc_data->last_line -
+                rsrc_data->first_line) / 2) + rsrc_data->first_line;
+            epoch1_irq_mask = rsrc_data->reg_data->epoch_line_cfg & 0xFFFF;
+            computed_epoch_line_cfg = (epoch0_irq_mask << 16) | epoch1_irq_mask;
+            cam_io_w_mb(computed_epoch_line_cfg,rsrc_data->mem_base +
+                rsrc_data->camif_reg->epoch_irq);
+            CAM_DBG(CAM_ISP, "first_line: %u\n"
+                             "last_line: %u\n"
+                             "epoch_line_cfg: 0x%x",
+                rsrc_data->first_line,
+                rsrc_data->last_line,
+                computed_epoch_line_cfg);
+            break;
+        case CAM_CPAS_TITAN_170_V100:
+        case CAM_CPAS_TITAN_170_V110:
+        case CAM_CPAS_TITAN_170_V120:
+            cam_io_w_mb(rsrc_data->reg_data->epoch_line_cfg,
+                rsrc_data->mem_base + rsrc_data->camif_reg->epoch_irq);
+            break;
+        default:
+            cam_io_w_mb(rsrc_data->reg_data->epoch_line_cfg,
+                rsrc_data->mem_base + rsrc_data->camif_reg->epoch_irq);
+            break;
+    }
+#else
 	/* epoch config with 20 line */
 	cam_io_w_mb(rsrc_data->reg_data->epoch_line_cfg,
 		rsrc_data->mem_base + rsrc_data->camif_reg->epoch_irq);
 
+#endif
 	camif_res->res_state = CAM_ISP_RESOURCE_STATE_STREAMING;
 
 	/* Reg Update */
