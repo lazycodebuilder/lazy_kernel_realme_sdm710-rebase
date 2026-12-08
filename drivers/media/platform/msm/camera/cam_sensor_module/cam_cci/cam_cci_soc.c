@@ -44,7 +44,6 @@ int cam_cci_init(struct v4l2_subdev *sd,
 	}
 
 	CAM_DBG(CAM_CCI, "Base address %pK", base);
-
 	if (cci_dev->ref_count++) {
 		CAM_DBG(CAM_CCI, "ref_count %d", cci_dev->ref_count);
 		master = c_ctrl->cci_info->cci_i2c_master;
@@ -158,7 +157,6 @@ int cam_cci_init(struct v4l2_subdev *sd,
 		}
 	}
 	cci_dev->cci_state = CCI_STATE_ENABLED;
-
 	return 0;
 
 reset_complete_failed:
@@ -167,7 +165,6 @@ reset_complete_failed:
 platform_enable_failed:
 	cci_dev->ref_count--;
 	cam_cpas_stop(cci_dev->cpas_handle);
-
 	return rc;
 }
 
@@ -389,6 +386,5 @@ int cam_cci_soc_release(struct cci_device *cci_dev)
 	cci_dev->cycles_per_us = 0;
 
 	cam_cpas_stop(cci_dev->cpas_handle);
-
 	return rc;
 }
