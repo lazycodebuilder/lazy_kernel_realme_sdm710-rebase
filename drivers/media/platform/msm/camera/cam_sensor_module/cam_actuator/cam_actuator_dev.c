@@ -158,14 +158,12 @@ static ssize_t actuator_proc_write(struct file *filp, const char __user *buff,
 	struct cam_sensor_i2c_reg_setting write_setting;
 	struct cam_sensor_i2c_reg_array reg_setting[10];
 
-	if (!g_a_ctrl || g_a_ctrl->cam_act_state == CAM_ACTUATOR_INIT) {
-		if (g_a_ctrl)
-			CAM_ERR(CAM_ACTUATOR, "actuator_state %d", g_a_ctrl->cam_act_state);
+	if (!g_a_ctrl)
 		return len;
-	}
 
-	if (len > 32)
-		len = 32;
+	/* keep one byte for NUL, buf is zero-filled */
+	if (len > sizeof(buf) - 1)
+		len = sizeof(buf) - 1;
 	if (copy_from_user(buf, buff, len)) {
 		CAM_ERR(CAM_ACTUATOR, "proc write copy_from_user error ");
 		return -EFAULT;
@@ -173,8 +171,15 @@ static ssize_t actuator_proc_write(struct file *filp, const char __user *buff,
 	buf_value = simple_strtoul(buf, NULL, 16);
 	read_write_flag = buf_value;
 
+	/* serialise with actuator ioctls: same cci_client->sid is changed below */
+	mutex_lock(&(g_a_ctrl->actuator_mutex));
+	if (g_a_ctrl->cam_act_state == CAM_ACTUATOR_INIT) {
+		CAM_ERR(CAM_ACTUATOR, "actuator_state %d", g_a_ctrl->cam_act_state);
+		goto unlock;
+	}
+
 	if (Iris_value == read_write_flag) {
-		return len;
+		goto unlock;
 	} else {
 		Iris_value = read_write_flag;
 	}
@@ -233,7 +238,7 @@ static ssize_t actuator_proc_write(struct file *filp, const char __user *buff,
 		reg_setting[3].data_mask = 0;
 	} else {
 		CAM_ERR(CAM_ACTUATOR, "unsupported type!!");
-		return len;
+		goto unlock;
 	}
 
 	write_setting.addr_type = CAMERA_SENSOR_I2C_TYPE_BYTE;
@@ -292,6 +297,8 @@ static ssize_t actuator_proc_write(struct file *filp, const char __user *buff,
 		CAM_ERR(CAM_ACTUATOR, "read/write err");
 	}
 
+unlock:
+	mutex_unlock(&(g_a_ctrl->actuator_mutex));
 	return len;
 }
 
@@ -321,7 +328,7 @@ static int cam_actuator_proc_init(void)
 
 	struct proc_dir_entry *proc_entry;
 
-	proc_entry = proc_create_data( "Iris_debug", 0666, NULL, &actuator_fops, NULL);
+	proc_entry = proc_create_data( "Iris_debug", 0600, NULL, &actuator_fops, NULL);
 	if (proc_entry == NULL) {
 		ret = -ENOMEM;
 		CAM_ERR(CAM_ACTUATOR, "Error! Couldn't create qcom_actuator proc entry");
