@@ -231,6 +231,7 @@ release_mutex:
 /*add by hongbo.dai@camera 20180319, suitable proc dev for flash as same as SDM660*/
 volatile static int flash_mode;
 volatile static int pre_flash_mode;
+static DEFINE_MUTEX(flash_proc_mutex);
 static ssize_t flash_on_off(int is_back_flash)
 {
 	int rc=0;
@@ -282,6 +283,8 @@ static ssize_t flash_on_off(int is_back_flash)
 
 	pre_flash_mode = flash_mode;
 
+	/* serialise with flash ioctls (cam_flash_driver_cmd holds flash_mutex) */
+	mutex_lock(&(vendor_flash_ctrl[flash_index]->flash_mutex));
 	switch (flash_mode)
 	{
 		case 0:
@@ -321,7 +324,8 @@ static ssize_t flash_on_off(int is_back_flash)
 		default:
 			break;
 	}
-	return rc;;
+	mutex_unlock(&(vendor_flash_ctrl[flash_index]->flash_mutex));
+	return rc;
 }
 
 static ssize_t flash_proc_write(struct file *filp, const char __user *buff,
@@ -332,12 +336,15 @@ static ssize_t flash_proc_write(struct file *filp, const char __user *buff,
 	int is_back_flash ;
 	int flash_mode_index;
 
-	if (len > 8)
-		len = 8;
+	/* keep one byte for NUL, buf is zero-filled */
+	if (len > sizeof(buf) - 1)
+		len = sizeof(buf) - 1;
 	if (copy_from_user(buf, buff, len)) {
 		pr_err("proc write error.\n");
 		return -EFAULT;
 	}
+	/* flash_mode/pre_flash_mode are shared by all writers */
+	mutex_lock(&flash_proc_mutex);
 	/*Add by yufeng@Camera 20181120 for front_flash_light in ftm*/
 	flash_mode_index = simple_strtoul(buf, NULL, 10);
 	if (flash_mode_index == 23 || flash_mode_index == 20){
@@ -349,6 +356,7 @@ static ssize_t flash_proc_write(struct file *filp, const char __user *buff,
 	}
 
 	rc = flash_on_off(is_back_flash);
+	mutex_unlock(&flash_proc_mutex);
 	if(rc < 0)
 		pr_err("%s flash write failed %d\n", __func__, __LINE__);
 	return len;
@@ -369,13 +377,11 @@ static const struct file_operations led_fops = {
 static int flash_proc_init(struct cam_flash_ctrl *flash_ctl)
 {
 	int ret = 0;
-	char proc_flash[16] = "qcom_flash";
-	char strtmp[] = "0";
+	char proc_flash[24] = "qcom_flash";
 	struct proc_dir_entry *proc_entry;
-	if (flash_ctl->soc_info.index > 0) {
-		sprintf(strtmp, "%d", flash_ctl->soc_info.index);
-		strcat(proc_flash, strtmp);
-	}
+	if (flash_ctl->soc_info.index > 0)
+		snprintf(proc_flash, sizeof(proc_flash), "qcom_flash%u",
+			flash_ctl->soc_info.index);
 	proc_entry = proc_create_data(proc_flash, 0666, NULL,&led_fops, NULL);
 	if (proc_entry == NULL) {
 		ret = -ENOMEM;
