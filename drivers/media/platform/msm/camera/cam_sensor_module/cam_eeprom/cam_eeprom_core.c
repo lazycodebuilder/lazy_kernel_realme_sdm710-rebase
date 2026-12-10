@@ -941,7 +941,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
         if (copy_from_user(&cam_write_eeprom, (void __user *) cmd->handle, sizeof(struct cam_write_eeprom_t))) {
 
             CAM_ERR(CAM_EEPROM, "Failed Copy from User");
-            //return -EFAULT;
+            rc = -EFAULT;
             goto release_mutex;
         }
         CAM_DBG(CAM_EEPROM, "write_eeprom, cam: ID: %x, addr: %x, calibDataSize: %d",
@@ -966,13 +966,13 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
                  CAMERA_SENSOR_I2C_TYPE_BYTE);
             if (rc) {
                 CAM_ERR(CAM_EEPROM, "read WRPaddr failed rc %d",rc);
-                return rc;
+                goto release_mutex;
             }
             if (readcalibData!=0x00) {
                 rc = camera_io_dev_write(&e_ctrl->io_master_info, &i2c_reg_settings);
                 if (rc) {
                     CAM_ERR(CAM_EEPROM, "write WRPaddr failed rc %d",rc);
-                    return rc;
+                    goto release_mutex;
                 }
                 CAM_DBG(CAM_EEPROM, "write!cam: WRPaddr: %x", readcalibData);
             }
@@ -1003,7 +1003,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
                 rc = camera_io_dev_write(&e_ctrl->io_master_info, &i2c_reg_settings);
                 if (rc) {
                     CAM_ERR(CAM_EEPROM, "eeprom write failed rc %d", rc);
-                    return rc;
+                    goto release_mutex;
                 }
             }
             i2c_reg_settings.addr_type = CAMERA_SENSOR_I2C_TYPE_WORD;
@@ -1019,7 +1019,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
             rc = camera_io_dev_write(&e_ctrl->io_master_info, &i2c_reg_settings);
             if (rc) {
                 CAM_ERR(CAM_EEPROM, "eeprom write failed rc %d", rc);
-                return rc;
+                goto release_mutex;
             }
         //end
         }else {
@@ -1042,13 +1042,13 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
                  CAMERA_SENSOR_I2C_TYPE_BYTE);
             if (rc) {
                 CAM_ERR(CAM_EEPROM, "read WRPaddr failed rc %d",rc);
-                return rc;
+                goto release_mutex;
             }
             if(readcalibData!=0x0E){
                 rc = camera_io_dev_write(&e_ctrl->io_master_info, &i2c_reg_settings);
                 if (rc) {
                     CAM_ERR(CAM_EEPROM, "write WRPaddr failed rc %d",rc);
-                    return rc;
+                    goto release_mutex;
                 }
                 CAM_DBG(CAM_EEPROM, "write!cam: WRPaddr: %x", readcalibData);
             }
@@ -1059,7 +1059,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
         if (copy_from_user(&cam_write_eeprom, (void __user *) cmd->handle, sizeof(struct cam_write_eeprom_t))) {
 
             CAM_ERR(CAM_EEPROM, "Failed Copy from User");
-            //return -EFAULT;
+            rc = -EFAULT;
             goto release_mutex;
         }
         if((cam_write_eeprom.cam_id == 0x10 || cam_write_eeprom.cam_id == 0x01)
@@ -1078,7 +1078,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
                     CAMERA_SENSOR_I2C_TYPE_BYTE);
                 if (rc) {
                     CAM_ERR(CAM_EEPROM, "eeprom read failed rc %d",rc);
-                    return rc;
+                    goto release_mutex;
                 }
                 cam_write_eeprom.calibData[i] = readcalibData;
             }
@@ -1086,7 +1086,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
             if (copy_to_user((void __user *) cmd->handle, &cam_write_eeprom, sizeof(struct cam_write_eeprom_t))) {
 
                 CAM_ERR(CAM_EEPROM, "Failed Copy to User");
-                //return -EFAULT;
+                rc = -EFAULT;
                 goto release_mutex;
             }
             //test read eeprom
@@ -1109,7 +1109,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
         if (copy_from_user(&read_eeprom_SN, (void __user *) cmd->handle, sizeof(struct read_eeprom_SN_t))) {
 
             CAM_ERR(CAM_EEPROM, "Failed Copy from User");
-            //return -EFAULT;
+            rc = -EFAULT;
             goto release_mutex;
         }
         if ((read_eeprom_SN.cam_id == 0x10 || read_eeprom_SN.cam_id == 0x01)
@@ -1129,7 +1129,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
                     CAMERA_SENSOR_I2C_TYPE_BYTE);
                 if (rc) {
                     CAM_ERR(CAM_EEPROM, "eeprom read failed rc %d",rc);
-                    return rc;
+                    goto release_mutex;
                 }
                 read_eeprom_SN.eepromSN[i] = readSN;
                 CAM_DBG(CAM_EEPROM, "read_SN: %x", readSN);
@@ -1137,7 +1137,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
             if (copy_to_user((void __user *) cmd->handle, &read_eeprom_SN, sizeof(struct read_eeprom_SN_t))) {
 
                 CAM_ERR(CAM_EEPROM, "Failed Copy to User");
-                //return -EFAULT;
+                rc = -EFAULT;
                 goto release_mutex;
             }
             rc = cam_eeprom_power_down(e_ctrl);
@@ -1148,7 +1148,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
         if (copy_from_user(&check_eeprom_data, (void __user *) cmd->handle, sizeof(struct check_eeprom_data_t))) {
 
             CAM_ERR(CAM_EEPROM, "Failed Copy from User");
-            //return -EFAULT;
+            rc = -EFAULT;
             goto release_mutex;
         }
         if (check_eeprom_data.cam_id == 0x01 || check_eeprom_data.cam_id == 0x10) {
@@ -1160,7 +1160,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
                     CAMERA_SENSOR_I2C_TYPE_BYTE);
                 if (rc) {
                     CAM_ERR(CAM_EEPROM, "eeprom read failed rc %d",rc);
-                    return rc;
+                    goto release_mutex;
                 }
                 check_eeprom_data.eepromData_checksum += readdata;
             }
@@ -1168,7 +1168,7 @@ int32_t cam_eeprom_driver_cmd(struct cam_eeprom_ctrl_t *e_ctrl, void *arg)
             if (copy_to_user((void __user *) cmd->handle, &check_eeprom_data, sizeof(struct check_eeprom_data_t))) {
 
                 CAM_ERR(CAM_EEPROM, "Failed Copy to User");
-                //return -EFAULT;
+                rc = -EFAULT;
                 goto release_mutex;
             }
         }
