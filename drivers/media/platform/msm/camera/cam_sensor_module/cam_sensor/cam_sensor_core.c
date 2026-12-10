@@ -1396,7 +1396,7 @@ int cam_sensor_match_id(struct cam_sensor_ctrl_t *s_ctrl)
 				kzalloc(sizeof(struct i2c_settings_list), GFP_KERNEL);
 #endif
 			if (i2c_settings_list_vendor)
-				CAM_DBG(CAM_SENSOR,"imx586 probe spc malloc list sucess,list %p",i2c_settings_list_vendor);
+				CAM_DBG(CAM_SENSOR,"imx586 probe spc malloc list sucess,list %pK",i2c_settings_list_vendor);
 		}
 
 		if (reg_setting_vendor == NULL) {
@@ -1410,7 +1410,7 @@ int cam_sensor_match_id(struct cam_sensor_ctrl_t *s_ctrl)
 				vendor_size, GFP_KERNEL);
 #endif
 			if (reg_setting_vendor)
-				CAM_DBG(CAM_SENSOR,"imx586  probe spc malloc reg sucess reg %p",reg_setting_vendor);
+				CAM_DBG(CAM_SENSOR,"imx586  probe spc malloc reg sucess reg %pK",reg_setting_vendor);
 		}
 	}
 	if (slave_info->sensor_id == 0x5035) {

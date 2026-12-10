@@ -83,7 +83,7 @@ static struct i2c_settings_list*
 		tmp->resident = 1;
 		list_add_tail(&(tmp->list),
 			&(i2c_reg_settings->list_head));
-		CAM_DBG(CAM_SENSOR, "spc malloc second list %p, reg %p, size %d",i2c_settings_list_vendor,reg_setting_vendor,vendor_size);
+		CAM_DBG(CAM_SENSOR, "spc malloc second list %pK, reg %pK, size %d",i2c_settings_list_vendor,reg_setting_vendor,vendor_size);
 	} else {
 		if (reg_setting_vendor) {
 #ifdef VENDOR_EDIT_REALME
@@ -138,7 +138,7 @@ static struct i2c_settings_list*
 		tmp->resident = 1;
 		i2c_settings_list_vendor = tmp;
 		vendor_size = size;
-		CAM_DBG(CAM_SENSOR, "spc malloc first %p,size %d",tmp->i2c_settings.reg_setting,vendor_size);
+		CAM_DBG(CAM_SENSOR, "spc malloc first %pK,size %d",tmp->i2c_settings.reg_setting,vendor_size);
 	}
 	tmp->i2c_settings.size = size;
 
