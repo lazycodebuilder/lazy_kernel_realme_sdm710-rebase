@@ -346,20 +346,20 @@ static void cam_smmu_check_vaddr_in_range(int idx, void *vaddr)
 
     	if (start_addr <= current_addr && current_addr < end_addr) {
     		CAM_ERR(CAM_SMMU,
-    			"va %p valid: range:%p-%p, fd = %d cb: %s",
+    			"va %pK valid: range:%pK-%pK, fd = %d cb: %s",
     			vaddr, (void *)start_addr, (void *)end_addr,
     			mapping->ion_fd,
     			iommu_cb_set.cb_info[idx].name);
     		goto end;
     	} else {
     		CAM_ERR(CAM_SMMU,
-    			"va %p is not in this range: %p-%p, fd = %d",
+    			"va %pK is not in this range: %pK-%pK, fd = %d",
     			vaddr, (void *)start_addr, (void *)end_addr,
     			mapping->ion_fd);
     	}
     }
     CAM_ERR(CAM_SMMU,
-    	"Cannot find vaddr:%p in SMMU %s uses invalid virt address",
+    	"Cannot find vaddr:%pK in SMMU %s uses invalid virt address",
     	vaddr, iommu_cb_set.cb_info[idx].name);
 end:
     return;
