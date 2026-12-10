@@ -382,7 +382,7 @@ static int flash_proc_init(struct cam_flash_ctrl *flash_ctl)
 	if (flash_ctl->soc_info.index > 0)
 		snprintf(proc_flash, sizeof(proc_flash), "qcom_flash%u",
 			flash_ctl->soc_info.index);
-	proc_entry = proc_create_data(proc_flash, 0666, NULL,&led_fops, NULL);
+	proc_entry = proc_create_data(proc_flash, 0660, NULL,&led_fops, NULL);
 	if (proc_entry == NULL) {
 		ret = -ENOMEM;
 		pr_err("[%s]: Error! Couldn't create qcom_flash proc entry\n", __func__);
