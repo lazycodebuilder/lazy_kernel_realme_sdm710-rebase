@@ -36,8 +36,7 @@ static struct i2c_settings_list*
 
 #ifdef VENDOR_EDIT_REALME
 	tmp = (struct i2c_settings_list *)
-		vmalloc(sizeof(struct i2c_settings_list));
-	memset((void*)tmp,0,sizeof(struct i2c_settings_list));
+		vzalloc(sizeof(struct i2c_settings_list));
 #else
 	tmp = (struct i2c_settings_list *)
 		kzalloc(sizeof(struct i2c_settings_list), GFP_KERNEL);
@@ -51,8 +50,7 @@ static struct i2c_settings_list*
 
 #ifdef VENDOR_EDIT_REALME
 	tmp->i2c_settings.reg_setting = (struct cam_sensor_i2c_reg_array *)
-		vmalloc(sizeof(struct cam_sensor_i2c_reg_array) * size);
-	memset((void*)tmp->i2c_settings.reg_setting, 0, sizeof(struct cam_sensor_i2c_reg_array) * size);
+		vzalloc(sizeof(struct cam_sensor_i2c_reg_array) * size);
 #else
 	tmp->i2c_settings.reg_setting = (struct cam_sensor_i2c_reg_array *)
 		kzalloc(sizeof(struct cam_sensor_i2c_reg_array) *
@@ -108,8 +106,7 @@ static struct i2c_settings_list*
 
 		tmp = (struct i2c_settings_list *)
 #ifdef VENDOR_EDIT_REALME
-			vmalloc(sizeof(struct i2c_settings_list));
-			memset((void*)tmp,0,sizeof(struct i2c_settings_list));
+			vzalloc(sizeof(struct i2c_settings_list));
 #else
 			kzalloc(sizeof(struct i2c_settings_list), GFP_KERNEL);
 #endif
@@ -122,9 +119,8 @@ static struct i2c_settings_list*
 
 		reg_setting_vendor = (struct cam_sensor_i2c_reg_array *)
 #ifdef VENDOR_EDIT_REALME
-			vmalloc(sizeof(struct cam_sensor_i2c_reg_array) *
+			vzalloc(sizeof(struct cam_sensor_i2c_reg_array) *
 			size);
-			memset((void*)reg_setting_vendor, 0, sizeof(struct cam_sensor_i2c_reg_array) * size);
 #else
 			kzalloc(sizeof(struct cam_sensor_i2c_reg_array) *
 			size, GFP_KERNEL);
