@@ -59,7 +59,7 @@ static u32 	uboot_log_buf_len;
 /*
  * init uboot/kboot log buffer addr/size
  */
-static int uboot_kboot_buffer_init()
+static int uboot_kboot_buffer_init(void)
 {
 	struct device_node *reserved_memory, *kboot_uboot_logmemory;
 	phys_addr_t base = 0;
@@ -209,7 +209,7 @@ int ubootback_thread_fn(void *data)
 	return 0;
 }
 
-static int __init kernel_uboot_log_init()
+static int __init kernel_uboot_log_init(void)
 {
 	struct proc_dir_entry *pEntry = NULL;
 
