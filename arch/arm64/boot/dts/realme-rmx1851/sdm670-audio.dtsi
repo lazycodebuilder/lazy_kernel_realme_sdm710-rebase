@@ -11,7 +11,7 @@
  * GNU General Public License for more details.
  */
 
-#include "msm-audio-lpass.dtsi"
+#include "../qcom/msm-audio-lpass.dtsi"
 
 &msm_audio_ion {
 	iommus = <&apps_smmu 0x1801 0x0>;

@@ -10,7 +10,7 @@
  * GNU General Public License for more details.
  */
 
-#include "skeleton64.dtsi"
+#include "../qcom/skeleton64.dtsi"
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 #include <dt-bindings/clock/qcom,gcc-sdm845.h>
 #include <dt-bindings/clock/qcom,camcc-sdm845.h>
@@ -784,17 +784,17 @@
 
 #include "sdm670-ion.dtsi"
 
-#include "sdm670-smp2p.dtsi"
+#include "../qcom/sdm670-smp2p.dtsi"
 
-#include "msm-rdbg.dtsi"
+#include "../qcom/msm-rdbg.dtsi"
 
 #include "sdm670-qupv3.dtsi"
 
-#include "sdm670-coresight.dtsi"
+#include "../qcom/sdm670-coresight.dtsi"
 
-#include "sdm670-vidc.dtsi"
+#include "../qcom/sdm670-vidc.dtsi"
 
-#include "sdm670-sde-pll.dtsi"
+#include "../qcom/sdm670-sde-pll.dtsi"
 
 #include "sdm670-sde.dtsi"
 
@@ -3109,12 +3109,12 @@
 };
 
 #include "pm660.dtsi"
-#include "pm660l.dtsi"
+#include "../qcom/pm660l.dtsi"
 #include "sdm670-regulator.dtsi"
 #include "sdm670-pinctrl.dtsi"
-#include "msm-arm-smmu-sdm670.dtsi"
-#include "msm-gdsc-sdm845.dtsi"
-#include "sdm670-pm.dtsi"
+#include "../qcom/msm-arm-smmu-sdm670.dtsi"
+#include "../qcom/msm-gdsc-sdm845.dtsi"
+#include "../qcom/sdm670-pm.dtsi"
 
 &usb30_prim_gdsc {
 	status = "ok";
@@ -3262,11 +3262,11 @@
 };
 
 #include "sdm670-audio.dtsi"
-#include "sdm670-usb.dtsi"
-#include "sdm670-gpu.dtsi"
-#include "sdm670-camera.dtsi"
+#include "../qcom/sdm670-usb.dtsi"
+#include "../qcom/sdm670-gpu.dtsi"
+#include "../qcom/sdm670-camera.dtsi"
 #include "sdm670-thermal.dtsi"
-#include "sdm670-bus.dtsi"
+#include "../qcom/sdm670-bus.dtsi"
 
 &pm660_div_clk {
 	status = "ok";
