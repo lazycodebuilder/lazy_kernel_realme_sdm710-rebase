@@ -21,7 +21,7 @@
 #dts-dirs += lg
 #dts-dirs += zte
 
-dts-dirs += 18621
+dts-dirs += realme-rmx1851
 
 subdir-y	:= $(dts-dirs)
 
