@@ -1,0 +1,1157 @@
+/* Copyright (c) 2018-2020, The Linux Foundation. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+
+/*
+ * Realme 3 Pro (RMX1851), SDM710, stock Realme UI 2.0.
+ *
+ * Base device tree only. The board parts that stock puts in the dtbo
+ * overlay (display, touch, charging, camera sensors) stay in
+ * sdm710-pm660a-mtp-overlay.dts for now, and the phone still uses the
+ * stock dtbo partition.
+ *
+ * The SoC description comes from ../qcom unchanged. Every realme
+ * change to the base tree is below, as an override block with a
+ * comment saying why it is there.
+ */
+
+/dts-v1/;
+
+#include "../qcom/sdm710.dtsi"
+
+/ {
+	model = "Qualcomm Technologies, Inc. SDM710 SoC";
+	compatible = "qcom,sdm670";
+	qcom,board-id = <0 0>;
+	/* Stock bootloader picks the dtbo overlay by project number. */
+	oppo,prjversion = <1 18621>;
+};
+
+/* i2c2 is the bus the board devices hang off (touch, charger). */
+&{/aliases} {
+	i2c2 = &qupv3_se4_i2c;
+};
+
+/*
+ * Android firmware node: boot device is the eMMC, vbmeta covers
+ * only vbmeta/boot/dtbo, and there is no fstab node (the ROM
+ * mounts vendor from its own fstab).
+ */
+&firmware {
+	android {
+		boot_devices = "soc/7c4000.sdhci";
+		vbmeta {
+			parts = "vbmeta,boot,dtbo";
+		};
+		/delete-node/ fstab;
+	};
+};
+
+
+/*
+ * Reserved memory: realme's memory map differs from the CAF one.
+ * The fingerprint secure-DSP carveout shifts the PIL regions, so
+ * the CAF nodes at the old addresses are deleted and realme's are
+ * added with the same labels. ramoops and the xbl log region are
+ * realme additions for crash logs.
+ */
+&{/reserved-memory} {
+	removed_region@85fc0000 {
+		reg = <0 0x85fc0000 0 0x4940000>;
+	};
+	modem_region@8b000000 {
+		reg = <0 0x8b000000 0 0x9600000>;
+	};
+	/delete-node/ pil_video_region@92e00000;
+	/delete-node/ wlan_msa_region@93300000;
+	/delete-node/ cdsp_regions@93400000;
+	/delete-node/ pil_mba_region@0x93c00000;
+	/delete-node/ pil_adsp_region@93e00000;
+	/delete-node/ ips_fw_region@0x95c00000;
+	/delete-node/ ipa_gsi_region@0x95c10000;
+	/delete-node/ gpu_region@0x95c15000;
+
+	pil_video_mem: pil_video_region@94600000 {
+				compatible = "removed-dma-pool";
+				no-map;
+				reg = <0 0x94600000 0 0x500000>;
+			};
+
+	wlan_msa_mem: wlan_msa_region@94B00000 {
+				compatible = "removed-dma-pool";
+				no-map;
+				reg = <0 0x94B00000 0 0x100000>;
+			};
+
+	pil_cdsp_mem: cdsp_regions@94c00000 {
+				compatible = "removed-dma-pool";
+				no-map;
+				reg = <0 0x94c00000 0 0x1e00000>;
+			};
+
+	pil_mba_mem: pil_mba_region@0x96a00000 {
+				compatible = "removed-dma-pool";
+				no-map;
+				reg = <0 0x96a00000 0 0x200000>;
+			};
+
+	pil_adsp_mem: pil_adsp_region@0x96c00000 {
+				compatible = "removed-dma-pool";
+				no-map;
+				reg = <0 0x96c00000 0 0x1e00000>;
+			};
+
+	pil_ipa_fw_mem: ips_fw_region@0x98a00000 {
+				compatible = "removed-dma-pool";
+				no-map;
+				reg = <0 0x98a00000 0 0x10000>;
+			};
+
+	pil_ipa_gsi_mem: ipa_gsi_region@0x98a10000 {
+				compatible = "removed-dma-pool";
+				no-map;
+				reg = <0 0x98a10000 0 0x5000>;
+			};
+
+	pil_gpu_mem: gpu_region@0x98a15000 {
+				compatible = "removed-dma-pool";
+				no-map;
+				reg = <0 0x98a15000 0 0x2000>;
+			};
+
+	secure_dsp_mem: secure_dsp_region {
+				compatible = "removed-dma-pool";
+				no-map;
+				reg = <0 0xa7800000 0 0xc00000>;
+			};
+
+	ramoops: ramoops@0x0xB7E00000 {
+	                compatible = "ramoops";
+	                reg = <0 0xB7E00000 0 0x00400000>;
+	                record-size =  <0x40000>; //256x1024
+	                console-size = <0x40000>;
+	                ftrace-size =  <0x40000>;
+	                pmsg-size=         <0x200000>;
+	                devinfo-size=  <0x01000>;
+	                ecc-size=          <0x0>;
+	                };
+
+	kboot_uboot_logmem: kboot_uboot_logmem@0xB8200000 {
+	                        reg = <0x0 0xB8200000 0x0 0x100000>;
+	                        compatible = "oppo,xbl_uefi_kbootlog";
+	                        xbluefi-offset = <0xF7000>;
+	                        no-map;
+	                };
+
+	adsp_region {
+		size = <0 0xc00000>;
+	};
+};
+
+
+/* Secure DSP ion heap for the fingerprint HAL. */
+&{/soc/qcom,ion} {
+
+	qcom,ion-heap@14 {
+				reg = <14>;
+				qcom,ion-heap-type = "SECURE_CARVEOUT";
+				node1 {
+					memory-region = <&secure_dsp_mem>;
+					token = <0x20000000>; /* ION_FLAG_CP_CDSP */
+				};
+			};
+};
+
+
+/* SE4 i2c is used on this board; its SPI pinmux is not. */
+&qupv3_se4_i2c {
+	status = "ok";
+};
+&qupv3_se4_spi {
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-1;
+};
+&qupv3_se12_i2c {
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-1;
+};
+&qupv3_se12_spi {
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-1;
+};
+
+/* No DisplayPort on this phone (micro-USB). */
+&sde_dp {
+	status = "disabled";
+};
+
+/* pm660_l18 rail, used by board devices. */
+&soc {
+
+	rpmh-regulator-ldoa18 {
+	                compatible = "qcom,rpmh-vrm-regulator";
+	                mboxes = <&apps_rsc 0>;
+	                qcom,resource-name = "ldoa18";
+	                qcom,regulator-type = "pmic4-ldo";
+	                qcom,supported-modes =
+	                        <RPMH_REGULATOR_MODE_LPM
+	                         RPMH_REGULATOR_MODE_HPM>;
+	                qcom,mode-threshold-currents = <0 1>;
+	                pm660_l18: regulator-pm660-l18 {
+	                        regulator-name = "pm660_l18";
+	                        qcom,set = <RPMH_REGULATOR_SET_ALL>;
+	                        regulator-min-microvolt = <2600000>;
+	                        regulator-max-microvolt = <2800000>;
+	                        qcom,init-voltage = <2700000>;
+	                        qcom,init-mode = <RPMH_REGULATOR_MODE_LPM>;
+	                        regulator-boot-on;
+	                        regulator-always-on;
+	                };
+	        };
+};
+
+
+/* Shell temperature sensors for the oplus thermal driver. */
+&soc {
+	shell_front {
+		compatible = "oplus,shell-temp";
+	};
+	shell_frame {
+		compatible = "oplus,shell-temp";
+	};
+	shell_back {
+		compatible = "oplus,shell-temp";
+	};
+};
+&thermal_zones {
+	vbat_adc {
+		cooling-maps {
+			/delete-node/ vbat_map6;
+			/delete-node/ vbat_map7;
+		};
+	};
+	soc {
+		cooling-maps {
+			/delete-node/ soc_map6;
+			/delete-node/ soc_map7;
+		};
+	};
+};
+
+
+/* PM660: watchdog, extra ADC channels, no USB-PD, BCL zones off. */
+
+&pm660_pon {
+	qcom,pmicwd;
+};
+
+&pm660_vadc {
+
+	chan@12 {
+					label = "gpio2_adc";
+					reg = <0x12>; //channel for GPIO2
+					qcom,decimation = <2>;
+					qcom,pre-div-channel-scaling = <0>; //1:1 scaling
+					qcom,calibration-type = "absolute";
+					qcom,scale-function = <0>;
+					qcom,hw-settle-time = <2>;
+					qcom,fast-avg-setup = <0>;
+					qcom,cal-val = <0>;
+				};
+
+	chan@13 {
+					label = "gpio3_adc";
+					reg = <0x13>; //channel for GPIO3
+					qcom,decimation = <2>;
+					qcom,pre-div-channel-scaling = <0>; //1:1 scaling
+					qcom,calibration-type = "absolute";
+					qcom,scale-function = <0>;
+					qcom,hw-settle-time = <2>;
+					qcom,fast-avg-setup = <0>;
+					qcom,cal-val = <0>;
+				};
+
+	chan@14 {
+					label = "gpio4_adc";
+					reg = <0x14>; //channel for GPIO4
+					qcom,decimation = <2>;
+					qcom,pre-div-channel-scaling = <0>; //1:1 scaling
+					qcom,calibration-type = "absolute";
+					qcom,scale-function = <0>;
+					qcom,hw-settle-time = <2>;
+					qcom,fast-avg-setup = <0>;
+					qcom,cal-val = <0>;
+				};
+
+};
+&pm660_pdphy {
+	status = "disabled";
+};
+
+
+/* Sensor list for the oplus sensor devinfo driver (ADSP). */
+&soc {
+
+	oplus_sensor {
+			compatible = "oplus,sensor-devinfo";
+			als-row-coe = <540>;
+			/*enum {LSM6DSM = 0x01, BMI160 = 0x02, LSM6DS3 = 0x04, BMI260 = 0x08};*/
+			gsensor@0 {
+				sensor-name = <0x04>;//LSM6DS3
+				sensor-direction = <3>;
+				sensor-index = <0>;//source num
+				sensor-type = <0>;//OPPO_ACCEL
+			};
+			gsensor@1 {
+				sensor-name = <0x02>;//BMI160
+				sensor-direction = <7>;
+				sensor-index = <1>;//source num
+				sensor-type = <0>;//OPPO_ACCEL
+			};
+			gsensor@2 {
+				sensor-name = <0x01>;//LSM6DSM
+				sensor-direction = <6>;
+				sensor-index = <2>;//source num
+				sensor-type = <0>;//OPPO_ACCEL
+			};
+			/* enum {AKM0991X = 0x01, MMC5603 = 0x02};*/
+			msensor@0 {
+				sensor-name = <0x01>;//AKM09918
+				sensor-direction = <6>;
+				sensor-index = <0>;
+				sensor-type = <2>;//OPPO_MAG
+				parameter-number= <18>;
+				soft-mag-parameter = <1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0>; //e00 sign e01 sign...
+			};
+			/*
+			msensor@0 {
+				sensor-name = <0x01>;//AKM09918
+				sensor-direction = <2>;
+				sensor-index = <0>;
+				sensor-type = <2>;//OPPO_MAG
+				parameter-number= <18>;
+				soft-mag-parameter = <1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0>; //e00 sign e01 sign...
+			};*/
+			msensor@1 {
+				sensor-name = <0x02>;//MMC5603
+				sensor-direction = <0>;
+				sensor-index = <1>;
+				sensor-type = <2>;//OPPO_MAG
+				parameter-number= <18>;
+				soft-mag-parameter = <1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0>; //e00 sign e01 sign...
+			};
+			/*enum {STK3A5X=0x01,TCS3701=0x02,TCS3408=0x04,STK3A6X=0x08};*/
+			/*enum {NORMAL=0x01,UNDER_LCD=0x02,VIRTUAL_UNDER_LCD=0x03}*/
+	
+			/*virtual sensor
+			enum sensor_algo_id {
+				OPPO_PICKUP_DETECT,
+				OPPO_LUX_AOD,
+				OPPO_TP_GESTURE,
+				OPPO_FP_DISPLAY,
+				OPPO_FREE_FALL,
+				OPPO_CAMERA_PROTECT,
+				SENSOR_ALGO_NUM
+			}*/
+			pickup_detect {
+				sensor-type = <0>; //OPPO_PICKUP_DETECT
+				is-virtual-sensor;
+				is-need-prox = <1>;
+				prox-type = <1>; // 0 - proximity; 1 - proximity_fake
+			};
+			lux_aod {
+				sensor-type = <1>; //OPPO_LUX_AOD
+				is-virtual-sensor;
+				thrd-low = <12>;
+				thrd-high = <50>;
+				als-type = <1>; // 1 - ambient_light; 0 - wise_light
+			};
+			fp_display {
+				sensor-type = <3>; //OPPO_FP_DISPLAY
+				is-virtual-sensor;
+				prox-type = <1>; // 0 - proximity; 1 - proximity_fake
+			};
+			free_fall {
+				sensor-type = <4>; //OPPO_FREE_FALL
+				is-virtual-sensor;
+			};
+			tp_gesture {
+				sensor-type = <2>; //OPPO_TP_GESTURE
+				is-virtual-sensor;
+			};
+			camera_protect {
+				sensor-type = <5>; //OPPO_CAMERA_PROTECT
+				is-virtual-sensor;
+				layout_offset_x = <65362>;
+				layout_offset_y = <474>;
+				init_pin = <17>;
+				is_chip_pin = <0>;
+			};
+		};
+};
+
+
+/* Modem memshare: do not allocate at boot on this board. */
+&{/soc/qcom,memshare/qcom,client_3} {
+	/delete-property/ qcom,allocate-boot-time;
+};
+
+/* Fingerprint: no QBT ipc gpio, bigger qseecom region. */
+&{/soc/qcom,qbt1000} {
+	/delete-property/ qcom,ipc-gpio;
+};
+&qcom_seecom {
+	reg = <0x86d00000 0x3c00000>;
+};
+
+/* eMMC board: UFS/eMMC vote clocks replaced, no spm-level. */
+&ufshc_mem {
+	/delete-property/ spm-level;
+	clocks = <&clock_gcc GCC_UFS_PHY_AXI_HW_CTL_CLK>,
+		<&clock_gcc GCC_AGGRE_UFS_PHY_AXI_HW_CTL_CLK>,
+		<&clock_gcc GCC_UFS_PHY_AHB_CLK>,
+		<&clock_gcc GCC_UFS_PHY_UNIPRO_CORE_HW_CTL_CLK>,
+		<&clock_gcc GCC_UFS_PHY_ICE_CORE_HW_CTL_CLK>,
+		<&clock_rpmh RPMH_CXO_CLK>,
+		<&clock_gcc GCC_UFS_PHY_TX_SYMBOL_0_CLK>,
+		<&clock_gcc GCC_UFS_PHY_RX_SYMBOL_0_CLK>;
+};
+&sdhc_1 {
+	clocks = <&clock_gcc GCC_SDCC1_AHB_CLK>,
+		<&clock_gcc GCC_SDCC1_APPS_CLK>,
+		<&clock_gcc GCC_SDCC1_ICE_CORE_CLK>,
+		<&clock_gcc GCC_AGGRE_UFS_PHY_AXI_CLK>;
+};
+
+/* NV backup shared memory (uio). */
+&soc {
+	qcom,oembackup_sharedmem@0 {
+		compatible = "qcom,sharedmem-uio";
+		reg = <0x0 0x00100000>;
+		reg-names = "oembackup";
+		qcom,client-id = <0x00000004>;
+		qcom,guard-memory;
+	};
+};
+
+/* BCL low-vbat zones off (charging handled by oplus code). */
+&thermal_zones {
+	vbat_low {
+		status = "disabled";
+	};
+	vbat_too_low {
+		status = "disabled";
+	};
+};
+
+/*
+ * Pin control: board wiring. Volume keys and fingerprint on TLMM
+ * GPIOs, touch interrupt/reset, tertiary MI2S, charger (VOOC)
+ * pins, extra camera sensor pins. NFC and the unused camera
+ * sensor pin groups are deleted; SE4 SPI pins are not used.
+ */
+&tlmm {
+	key_vol_up {
+	            key_vol_up_default: key_vol_up_default {
+	                mux {
+	                    pins = "gpio24";
+	                    functions = "gpio";
+	                };
+	
+	                config {
+	                    pins = "gpio24";
+	                    drive-strength = <2>;
+	                    bias-disable;
+	                    input-enable;
+	                };
+	            };
+	        };
+	key_vol_down {
+	            key_vol_down_default: key_vol_down_default {
+	                mux {
+	                    pins = "gpio92";
+	                    functions = "gpio";
+	                };
+	
+	                config {
+	                    pins = "gpio92";
+	                    drive-strength = <2>;
+	                    bias-disable;
+	                    input-enable;
+	                };
+	            };
+	        };
+	fpc_fpc1020{
+	            gpio_fpc_irq_default: gpio_fpc_irq_default {
+	                 mux {
+	                     pins = "gpio121";
+	                     function = "gpio";
+	                 };
+	                 config {
+	                     pins = "gpio121";
+	                     drive-strength = <2>;
+	                     bias-pull-up;
+	                     input-enable;
+	                 };
+	             };
+	
+	             gpio_fpc_rst_default: gpio_fpc_rst_default {
+	                 mux {
+	                     pins = "gpio80";
+	                     function = "gpio";
+	                 };
+	                 config {
+	                     pins = "gpio80";
+	                     drive-strength = <2>;
+	                     bias-disable;
+	                     output-low;
+	                 };
+	             };
+	        };
+	pmx_ts_int_active {
+	            ts_int_active: ts_int_active {
+	                mux {
+	                    pins = "gpio125";
+	                    function = "gpio";
+	                };
+	
+	                config {
+	                    pins = "gpio125";
+	                    drive-strength = <8>;
+	                    bias-pull-up;
+	                };
+	            };
+	        };
+	pmx_ts_reset_active {
+	            ts_reset_active: ts_reset_active {
+	                mux {
+	                    pins = "gpio119";
+	                    function = "gpio";
+	                };
+	
+	                config {
+	                    pins = "gpio119";
+	                    drive-strength = <8>;
+	                    bias-disable;
+	                };
+	            };
+	        };
+	ter_mi2s {
+				ter_mi2s_sleep: ter_mi2s_sleep {
+					mux {
+						pins = "gpio75", "gpio76";
+						function = "ter_mi2s";
+					};
+	
+					config {
+						pins = "gpio75", "gpio76";
+						drive-strength = <2>;   /* 2 mA */
+						bias-pull-down;
+						output-low;
+					};
+				};
+	
+				ter_mi2s_active: ter_mi2s_active {
+					mux {
+						pins = "gpio75", "gpio76";
+						function = "ter_mi2s";
+					};
+	
+					config {
+						pins = "gpio75", "gpio76";
+						drive-strength = <8>;   /* 8 mA */
+						output-high;
+					};
+				};
+			};
+	ter_mi2s_sd0 {
+				ter_mi2s_sd0_sleep: ter_mi2s_sd0_sleep {
+					mux {
+						pins = "gpio77";
+						function = "ter_mi2s";
+					};
+	
+					config {
+						pins = "gpio77";
+						drive-strength = <2>;   /* 2 mA */
+						bias-pull-down;
+						input-enable;
+					};
+				};
+	
+				ter_mi2s_sd0_active: ter_mi2s_sd0_active {
+					mux {
+						pins = "gpio77";
+						function = "ter_mi2s";
+					};
+	
+					config {
+						pins = "gpio77";
+						drive-strength = <8>;   /* 8 mA */
+						input-enable;
+					};
+				};
+			};
+	ter_mi2s_sd1 {
+				ter_mi2s_sd1_sleep: ter_mi2s_sd1_sleep {
+					mux {
+						pins = "gpio78";
+						function = "ter_mi2s";
+					};
+	
+					config {
+						pins = "gpio78";
+						drive-strength = <2>;   /* 2 mA */
+						bias-pull-down;
+						output-low;
+					};
+				};
+	
+				ter_mi2s_sd1_active: ter_mi2s_sd1_active {
+					mux {
+						pins = "gpio78";
+						function = "ter_mi2s";
+					};
+	
+					config {
+						pins = "gpio78";
+						drive-strength = <8>;   /* 8 mA */
+						output-high;
+					};
+				};
+			};
+	qupv3_se10_i2c_pins {
+		qupv3_se10_i2c_pulldown: qupv3_se10_i2c_pulldown {
+						mux {
+							pins = "gpio55", "gpio56";
+							function = "gpio";
+						};
+		
+						config {
+							pins = "gpio55", "gpio56";
+							drive-strength = <2>;
+							bias-pull-down;
+							output-low;
+						};
+					};
+		qupv3_se10_i2c_pullup: qupv3_se10_i2c_pullup {
+						mux {
+							pins = "gpio55", "gpio56";
+							function = "gpio";
+						};
+		
+						config {
+							pins = "gpio55", "gpio56";
+							drive-strength = <2>;
+							bias-pull-up;
+							input-enable;
+						};
+					};
+	};
+	cam_sensor_rear2_active: cam_sensor_rear2_active {
+				/* RESET */
+				mux {
+					pins = "gpio30";
+					function = "gpio";
+				};
+	
+				config {
+					pins = "gpio30";
+					bias-disable; /* No PULL */
+					drive-strength = <2>; /* 2 MA */
+				};
+			};
+	cam_sensor_rear2_suspend: cam_sensor_rear2_suspend {
+				/* RESET */
+				mux {
+					pins = "gpio30";
+					function = "gpio";
+				};
+	
+				config {
+					pins = "gpio30";
+					bias-pull-down; /* PULL DOWN */
+					drive-strength = <2>; /* 2 MA */
+					output-low;
+				};
+			};
+	cam_sensor_rgbl_active: cam_sensor_rgbl_active {
+				/* RESET */
+				mux {
+					pins = "gpio28";
+					function = "gpio";
+				};
+	
+				config {
+					pins = "gpio28";
+					bias-disable; /* No PULL */
+					drive-strength = <2>; /* 2 MA */
+				};
+			};
+	cam_sensor_rgbl_suspend: cam_sensor_rgbl_suspend {
+				/* RESET */
+				mux {
+					pins = "gpio28";
+					function = "gpio";
+				};
+	
+				config {
+					pins = "gpio28";
+					bias-pull-down; /* PULL DOWN */
+					drive-strength = <2>; /* 2 MA */
+					output-low;
+				};
+			};
+	cam_sensor_6dof_active: cam_sensor_6dof_active {
+				/* RESET  */
+				mux {
+					pins = "gpio24";
+					function = "gpio";
+				};
+	
+				config {
+					pins = "gpio24";
+					bias-disable; /* No PULL */
+					drive-strength = <2>; /* 2 MA */
+				};
+			};
+	cam_sensor_6dof_suspend: cam_sensor_6dof_suspend {
+				/* RESET */
+				mux {
+					pins = "gpio24";
+					function = "gpio";
+				};
+	
+				config {
+					pins = "gpio24";
+					bias-pull-down; /* PULL DOWN */
+					drive-strength = <2>; /* 2 MA */
+					output-low;
+				};
+			};
+	cam_sensor_eyet_active: cam_sensor_eyet_active {
+				/* RESET  */
+				mux {
+					pins = "gpio25";
+					function = "gpio";
+				};
+	
+				config {
+					pins = "gpio25";
+					bias-disable; /* No PULL */
+					drive-strength = <2>; /* 2 MA */
+				};
+			};
+	cam_sensor_eyet_suspend: cam_sensor_eyet_suspend {
+				/* RESET */
+				mux {
+					pins = "gpio25";
+					function = "gpio";
+				};
+	
+				config {
+					pins = "gpio25";
+					bias-pull-down; /* PULL DOWN */
+					drive-strength = <2>; /* 2 MA */
+					output-low;
+				};
+			};
+
+
+
+
+	charger: charger {
+				charging_switch1_active: charging_switch1_active {
+					mux {
+						pins = "gpio116";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio116";
+						drive-strength = <2>;
+						bias-pull-up;
+					};
+				};
+	
+				charging_switch1_sleep: charging_switch1_sleep {
+					mux {
+						pins = "gpio116";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio116";
+						drive-strength = <2>;
+						bias-pull-down;
+					};
+				};
+	
+				charging_reset_active: charging_reset_active {
+					mux {
+						pins = "gpio91";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio91";
+						drive-strength = <2>;
+						bias-pull-up;
+					};
+				};
+	
+				charging_reset_sleep: charging_reset_sleep {
+					mux {
+						pins = "gpio91";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio91";
+						drive-strength = <2>;
+						bias-pull-down;
+					};
+				};
+	
+				charging_clock_active: charging_clock_active {
+					mux {
+						pins = "gpio124";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio124";
+						drive-strength = <2>;
+						bias-pull-up;
+					};
+				};
+	
+				charging_clock_sleep: charging_clock_sleep {
+					mux {
+						pins = "gpio124";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio124";
+						drive-strength = <2>;
+						bias-pull-down;
+					};
+				};
+	
+				charging_data_active: charging_data_active {
+					mux {
+						pins = "gpio123";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio123";
+						drive-strength = <2>;
+						bias-pull-up;
+					};
+				};
+	
+				charging_data_sleep: charging_data_sleep {
+					mux {
+						pins = "gpio123";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio123";
+						drive-strength = <2>;
+						bias-pull-down;
+					};
+				};
+	
+				chargerid_switch_active: chargerid_switch_active {
+					mux {
+						pins = "gpio44";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio44";
+						drive-strength = <2>;
+						bias-pull-up;
+					};
+				};
+	
+				chargerid_switch_sleep: chargerid_switch_sleep {
+					mux {
+						pins = "gpio44";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio44";
+						drive-strength = <2>;
+						bias-pull-down;
+					};
+				};
+	
+				chargerid_switch_default: chargerid_switch_default {
+					mux {
+						pins = "gpio44";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio44";
+						drive-strength = <2>;
+						bias-disable; /* NO PULL */
+					};
+				};
+				ship_sleep: ship_sleep {
+					mux {
+						pins = "gpio21";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio21";
+						drive-strength = <2>;
+						bias-pull-down;
+						output-low;
+					};
+				};
+	
+				ship_active: ship_active {
+					mux {
+						pins = "gpio21";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio21";
+						drive-strength = <2>;
+						bias-pull-up;
+						output-high;
+					};
+				};
+	
+				shortc_active: shortc_active {
+					mux {
+						pins = "gpio43";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio43";
+						drive-strength = <2>;
+						input-enable;
+						bias-pull-up; /*PULL UP*/
+					};
+				};
+				vooc_mcu_id_default: vooc_mcu_id_default {
+					mux {
+						pins = "gpio117";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio117";
+						drive-strength = <2>;
+						input-enable;
+						bias-pull-up; /*PULL UP*/
+					};
+				};
+				ccdetect_active: ccdetect_active {
+					mux {
+						pins = "gpio95";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio95";
+						drive-strength = <2>;
+						input-enable;
+						bias-pull-up; /*PULL UP*/
+					};
+				};
+	
+				ccdetect_sleep: ccdetect_sleep {
+					mux {
+						pins = "gpio95";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio95";
+						drive-strength = <2>;
+						output-low;
+						bias-pull-down; /*PULL DOWN*/
+					};
+				};
+				chg_qupv3_se12_2uart_default: chg_qupv3_se12_2uart_default {
+					mux {
+						pins = "gpio51", "gpio52";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio51", "gpio52";
+						drive-strength = <2>;
+						input-enable;
+						bias-pull-down;
+					};
+				};
+	
+				chg_qupv3_se12_2uart_sleep: chg_qupv3_se12_2uart_sleep {
+					mux {
+						pins = "gpio51", "gpio52";
+						function = "gpio";
+					};
+	
+					config {
+						pins = "gpio51", "gpio52";
+						drive-strength = <2>;
+						input-enable;
+						bias-disable;
+					};
+				};
+			};
+	/* gpio95 is not part of the SE7 groups on this board. */
+	qupv3_se7_4uart_pins {
+		qupv3_se7_4uart_active {
+			mux {
+				pins = "gpio93", "gpio94", "gpio96";
+			};
+			config {
+				pins = "gpio93", "gpio94", "gpio96";
+			};
+		};
+		qupv3_se7_4uart_sleep {
+			mux {
+				pins = "gpio93", "gpio94", "gpio96";
+			};
+			config {
+				pins = "gpio93", "gpio94", "gpio96";
+			};
+		};
+	};
+	qupv3_se7_spi_pins {
+		qupv3_se7_spi_active {
+			mux {
+				pins = "gpio93", "gpio94", "gpio96";
+			};
+			config {
+				pins = "gpio93", "gpio94", "gpio96";
+			};
+		};
+		qupv3_se7_spi_sleep {
+			mux {
+				pins = "gpio93", "gpio94", "gpio96";
+			};
+			config {
+				pins = "gpio93", "gpio94", "gpio96";
+			};
+		};
+	};
+	/delete-node/ nfc;
+	/delete-node/ qupv3_se4_spi_pins;
+	/delete-node/ cam_sensor_rgbr_active;
+	/delete-node/ cam_sensor_rgbr_suspend;
+	/delete-node/ cam_sensor_rgbr_vana;
+	/delete-node/ cam_sensor_rgbr_vdig;
+	/delete-node/ cam_sensor_rgbr_vio;
+	/delete-node/ cam_sensor_eyet_vio;
+	/delete-node/ cam_sensor_eyet_vana;
+	/delete-node/ cam_sensor_eyet_vdig;
+	/delete-node/ cam_sensor_6dof_vana;
+	/delete-node/ cam_sensor_6dof_vdig;
+	/delete-node/ cam_sensor_6dof_vio;
+};
+
+/* PM660L pins: camera DVDD and the old volume-key pin are unused. */
+&pm660l_gpios {
+	/delete-node/ camera_rear_dvdd_en;
+	/delete-node/ camera_dvdd_en;
+	/delete-node/ camera0_dvdd_en_default;
+	/delete-node/ camera1_dvdd_en_default;
+	/delete-node/ key_vol_up;
+};
+
+/* Remaining pin changes: camera, display, audio, snapshot key. */
+&tlmm {
+	aqt_intr {
+		aqt_intr_default {
+			mux { pins = "gpio42"; };
+			config { pins = "gpio42"; };
+		};
+	};
+	cam_sensor_mclk0_active { config { drive-strength = <6>; }; };
+	cam_sensor_mclk0_suspend { config { drive-strength = <6>; }; };
+	cam_sensor_mclk1_active { config { drive-strength = <6>; }; };
+	cam_sensor_mclk1_suspend { config { drive-strength = <6>; }; };
+	cam_sensor_mclk2_active { config { drive-strength = <6>; }; };
+	cam_sensor_mclk2_suspend { config { drive-strength = <6>; }; };
+	cam_sensor_rear_active {
+		mux { pins = "gpio28"; };
+		config { pins = "gpio28"; };
+	};
+	cam_sensor_rear_suspend {
+		mux { pins = "gpio28"; };
+		config { pins = "gpio28"; };
+	};
+	cam_sensor_rear_vana {
+		mux { /delete-property/ pins; };
+		config { /delete-property/ pins; };
+	};
+	key_cam_snapshot {
+		key_cam_snapshot_default {
+			pins = "gpio133";
+		};
+	};
+	pmx_sde {
+		sde_dsi_active {
+			mux { pins = "gpio26", "gpio4"; };
+			config { pins = "gpio26", "gpio4"; };
+		};
+		sde_dsi_suspend {
+			mux { pins = "gpio26", "gpio4"; };
+			config { pins = "gpio26", "gpio4"; };
+		};
+	};
+	pmx_sde_te {
+		sde_te_active {
+			mux { pins = "gpio10", "gpio54"; };
+			config { pins = "gpio10", "gpio54"; };
+		};
+		sde_te_suspend {
+			mux { pins = "gpio10", "gpio54"; };
+			config { pins = "gpio10", "gpio54"; };
+		};
+	};
+	qupv3_se12_2uart_pins {
+		qupv3_se12_2uart_sleep {
+			config {
+				/delete-property/ bias-pull-down;
+				bias-disable;
+				input-enable;
+			};
+		};
+	};
+	wcd_usbc_analog_en1 {
+		wcd_usbc_ana_en1_active {
+			mux { pins = "gpio50"; };
+			config { pins = "gpio50"; };
+		};
+		wcd_usbc_ana_en1_idle {
+			mux { pins = "gpio50"; };
+			config { pins = "gpio50"; };
+		};
+	};
+};
