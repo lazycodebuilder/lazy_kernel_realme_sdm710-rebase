@@ -13,8 +13,7 @@
 /*
  * Realme 3 Pro (RMX1851), SDM710, stock Realme UI 2.0.
  *
- * Dtbo overlay only. The base tree is sdm710-realme-rmx1851.dts and
- * the phone still uses the stock dtbo partition.
+ * Dtbo overlay only. The base tree is sdm710-realme-rmx1851.dts.
  *
  * Why this file is not just "#include ../qcom/... plus overrides":
  * a /plugin/ overlay cannot delete a node or a property. dtc drops
@@ -33,11 +32,11 @@
  * this board does not have (21 other panels and their displays,
  * the NFC node, camera keys, WSA speaker properties on the
  * internal codec) and an overlay cannot take them back out.
- * The camera sensors stay in sdm670-camera-sensor-mtp.dtsi for the
- * same reason: the qcom file has a fourth sensor and the front /
- * rear-aux eeprom labels on the other unit addresses, and neither
- * can be removed or renamed from an overlay fragment. The panel
- * stays in its own file, as before.
+ * The camera sensors are in the base tree for the same reason:
+ * the qcom file has a fourth sensor and the front / rear-aux
+ * eeprom labels on the other unit addresses, and neither can be
+ * removed or renamed from an overlay fragment. The panel stays
+ * in its own file, as before.
  *
  * Every realme change from the qcom board files is marked with a
  * comment saying why it is there. Values are the stock ones.
@@ -458,11 +457,7 @@
 	/delete-node/ qcom,aux-sel-gpio;
 };
 
-/*
- * Camera sensors, eeproms, actuators and flash: separate file,
- * see the note at the top of this file.
- */
-#include "sdm670-camera-sensor-mtp.dtsi"
+/* Camera sensors are in the base tree; see the top note. */
 
 /*
  * Board devices. The qcom mtp file is not included: it pulls in
