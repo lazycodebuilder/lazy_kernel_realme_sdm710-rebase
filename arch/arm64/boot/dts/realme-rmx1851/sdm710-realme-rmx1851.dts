@@ -458,7 +458,8 @@
 /*
  * Pin control: board wiring. Volume keys and fingerprint on TLMM
  * GPIOs, touch interrupt/reset, tertiary MI2S, charger (VOOC)
- * pins, extra camera sensor pins. NFC and the unused camera
+ * pins, extra camera sensor pins. NFC, the camera snapshot
+ * key pin (no camera key is fitted) and the unused camera
  * sensor pin groups are deleted; SE4 SPI pins are not used.
  */
 &tlmm {
@@ -1061,6 +1062,7 @@
 		};
 	};
 	/delete-node/ nfc;
+	/delete-node/ key_cam_snapshot;
 	/delete-node/ qupv3_se4_spi_pins;
 	/delete-node/ cam_sensor_rgbr_active;
 	/delete-node/ cam_sensor_rgbr_suspend;
@@ -1084,7 +1086,7 @@
 	/delete-node/ key_vol_up;
 };
 
-/* Remaining pin changes: camera, display, audio, snapshot key. */
+/* Remaining pin changes: camera, display, audio. */
 &tlmm {
 	aqt_intr {
 		aqt_intr_default {
@@ -1109,11 +1111,6 @@
 	cam_sensor_rear_vana {
 		mux { /delete-property/ pins; };
 		config { /delete-property/ pins; };
-	};
-	key_cam_snapshot {
-		key_cam_snapshot_default {
-			pins = "gpio133";
-		};
 	};
 	pmx_sde {
 		sde_dsi_active {
