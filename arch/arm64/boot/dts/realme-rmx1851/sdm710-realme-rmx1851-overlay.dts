@@ -107,25 +107,25 @@
 	qcom,temp_cold_vfloat_mv = <3980>;/*hw full*/
 	qcom,temp_cold_fastchg_current_ma = <360>;
 
-	qcom,little_cold_bat_decidegc = <0>;	/*0C~5C*/
+	qcom,little_cold_bat_decidegc = <0>; /*0C~5C*/
 	qcom,temp_little_cold_vfloat_mv = <4387>;/*hw full*/
 	qcom,temp_little_cold_fastchg_current_ma_high = <1850>;
 	qcom,temp_little_cold_fastchg_current_ma_low = <1100>;
 
-	qcom,cool_bat_decidegc = <50>;	/*5C~12C*/
+	qcom,cool_bat_decidegc = <50>; /*5C~12C*/
 	qcom,temp_cool_vfloat_mv = <4387>;/*hw full*/
 	qcom,temp_cool_fastchg_current_ma_high = <2200>;
 	qcom,temp_cool_fastchg_current_ma_low = <1850>;
 
-	qcom,little_cool_bat_decidegc = <120>;	/*12C~16C*/
+	qcom,little_cool_bat_decidegc = <120>; /*12C~16C*/
 	qcom,temp_little_cool_vfloat_mv = <4387>;/*hw full*/
 	qcom,temp_little_cool_fastchg_current_ma = <2200>;
 
-	qcom,normal_bat_decidegc = <160>;	/*16C~45C*/
+	qcom,normal_bat_decidegc = <160>; /*16C~45C*/
 	qcom,temp_normal_fastchg_current_ma = <2200>;
 	qcom,temp_normal_vfloat_mv = <4387>;/*hw full*/
 
-	qcom,warm_bat_decidegc = <450>;		/*45C~53C*//*8pin Bat  old Vooc project need add 3 degree C*/
+	qcom,warm_bat_decidegc = <450>; /*45C~53C*//*8pin Bat  old Vooc project need add 3 degree C*/
 	qcom,temp_warm_vfloat_mv = <4130>;
 	qcom,temp_warm_fastchg_current_ma = <1100>;
 
@@ -443,7 +443,7 @@
 	};
 };
 
-&sde_dp{
+&sde_dp {
 	status = "disabled";
 
 	pinctrl-0 = <&sde_dp_usbplug_cc_active>;
@@ -501,7 +501,7 @@
          compatible = "oppo,tp_noflash";
          reg = <0>;
          chip-name = "OPPO_TP_NOFLASH";
-         spi-max-frequency = <9600000>;	//4800000,9600000,15000000,19200000
+         spi-max-frequency = <9600000>; //4800000,9600000,15000000,19200000
          reset-gpio = <&tlmm 99 0x00>;
          interrupt-parent = <&tlmm>;
          interrupts = <125 0x01>;
@@ -717,7 +717,6 @@
 		};
 	};
 
-
 	/* Secure-processor node for the fingerprint. */
 	oplus_secure_common {
 		compatible = "oplus,secure_common";
@@ -781,8 +780,7 @@
 		qcom,modify-soc-smooth;
 	};
 
-
-	stm8s_fastcg@26{
+	stm8s_fastcg@26 {
 		status = "okay";
 		compatible = "oplus,stm8s-fastcg";
 		reg = <0x26>;
@@ -820,7 +818,6 @@
 		qcom,charging_clock-gpio = <&tlmm 124 0x00>;
 		qcom,charging_data-gpio = <&tlmm 123 0x00>;
 	};
-
 
 };
 
@@ -948,7 +945,6 @@
 		qcom,lpi-gpios;
 	};
 
-
 	tert_mi2s_gpios: tert_mi2s_pinctrl {
 		status = "disabled";
 		compatible = "qcom,msm-cdc-pinctrl";
@@ -971,7 +967,6 @@
 	pinctrl-0 = <&ter_mi2s_active &ter_mi2s_sd0_active &ter_mi2s_sd1_active>;
 	pinctrl-1 = <&ter_mi2s_sleep &ter_mi2s_sd0_sleep &ter_mi2s_sd1_sleep>;
 };
-
 
 &pm660l_3 {
 	pmic_analog_codec: analog-codec@f000 {

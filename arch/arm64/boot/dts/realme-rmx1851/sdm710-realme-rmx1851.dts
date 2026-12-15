@@ -56,7 +56,6 @@
 	};
 };
 
-
 /*
  * Reserved memory: realme's memory map differs from the CAF one.
  * The fingerprint secure-DSP carveout shifts the PIL regions, so
@@ -158,7 +157,6 @@
 	};
 };
 
-
 /* Secure DSP ion heap for the fingerprint HAL. */
 &{/soc/qcom,ion} {
 
@@ -171,7 +169,6 @@
 				};
 			};
 };
-
 
 /* SE4 i2c is used on this board; its SPI pinmux is not. */
 &qupv3_se4_i2c {
@@ -223,7 +220,6 @@
 	        };
 };
 
-
 /* Shell temperature sensors for the oplus thermal driver. */
 &soc {
 	shell_front {
@@ -250,7 +246,6 @@
 		};
 	};
 };
-
 
 /* PM660: watchdog, extra ADC channels, no USB-PD, BCL zones off. */
 
@@ -300,7 +295,6 @@
 &pm660_pdphy {
 	status = "disabled";
 };
-
 
 /* Sensor list for the oplus sensor devinfo driver (ADSP). */
 &soc {
@@ -403,7 +397,6 @@
 		};
 };
 
-
 /* Modem memshare: do not allocate at boot on this board. */
 &{/soc/qcom,memshare/qcom,client_3} {
 	/delete-property/ qcom,allocate-boot-time;
@@ -495,7 +488,7 @@
 	                };
 	            };
 	        };
-	fpc_fpc1020{
+	fpc_fpc1020 {
 	            gpio_fpc_irq_default: gpio_fpc_irq_default {
 	                 mux {
 	                     pins = "gpio121";
@@ -770,9 +763,6 @@
 					output-low;
 				};
 			};
-
-
-
 
 	charger: charger {
 				charging_switch1_active: charging_switch1_active {
