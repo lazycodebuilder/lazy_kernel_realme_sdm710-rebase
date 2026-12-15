@@ -944,32 +944,6 @@
 					};
 				};
 	
-				shortc_active: shortc_active {
-					mux {
-						pins = "gpio43";
-						function = "gpio";
-					};
-	
-					config {
-						pins = "gpio43";
-						drive-strength = <2>;
-						input-enable;
-						bias-pull-up; /*PULL UP*/
-					};
-				};
-				vooc_mcu_id_default: vooc_mcu_id_default {
-					mux {
-						pins = "gpio117";
-						function = "gpio";
-					};
-	
-					config {
-						pins = "gpio117";
-						drive-strength = <2>;
-						input-enable;
-						bias-pull-up; /*PULL UP*/
-					};
-				};
 				ccdetect_active: ccdetect_active {
 					mux {
 						pins = "gpio95";
@@ -1064,6 +1038,7 @@
 	};
 	/delete-node/ nfc;
 	/delete-node/ key_cam_snapshot;
+	/delete-node/ key_cam_focus;
 	/delete-node/ qupv3_se4_spi_pins;
 	/delete-node/ cam_sensor_rgbr_active;
 	/delete-node/ cam_sensor_rgbr_suspend;
@@ -1316,21 +1291,6 @@
 		rgltr-load-current = <0>;
 	};
 
-	/* No OIS fitted; kept disabled as stock. */
-	ois_rear: qcom,ois@0 {
-		cell-index = <0>;
-		reg = <0x0>;
-		compatible = "qcom,ois";
-		cci-master = <0>;
-		cam_vaf-supply = <&actuator_regulator>;
-		regulator-names = "cam_vaf";
-		rgltr-cntrl-support;
-		rgltr-min-voltage = <2800000>;
-		rgltr-max-voltage = <2800000>;
-		rgltr-load-current = <0>;
-		status = "disabled";
-	};
-
 	/* EEPROMs: rear @0, front @1, rear-aux @2. */
 	eeprom_rear: qcom,eeprom@0 {
 		cell-index = <0>;
@@ -1451,7 +1411,6 @@
 		sensor-position-yaw = <180>;
 		led-flash-src = <&led_flash_rear>;
 		actuator-src = <&actuator_rear>;
-		//ois-src = <&ois_rear>;
 		eeprom-src = <&eeprom_rear>;
 		cam_vio-supply = <&pm660_l11>;
 		cam_vana-supply = <&camera_vana_ldo>;
