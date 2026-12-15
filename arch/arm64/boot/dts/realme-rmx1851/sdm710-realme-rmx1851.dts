@@ -137,12 +137,12 @@
 	                compatible = "ramoops";
 	                reg = <0 0xB7E00000 0 0x00400000>;
 	                no-map;
-	                record-size =  <0x40000>; //256x1024
+	                record-size = <0x40000>; //256x1024
 	                console-size = <0x100000>;
-	                ftrace-size =  <0x40000>;
-	                pmsg-size=         <0x100000>;
-	                devinfo-size=  <0x01000>;
-	                ecc-size=          <0x0>;
+	                ftrace-size = <0x40000>;
+	                pmsg-size = <0x100000>;
+	                devinfo-size = <0x01000>;
+	                ecc-size = <0x0>;
 	                };
 
 	kboot_uboot_logmem: kboot_uboot_logmem@0xB8200000 {
@@ -174,7 +174,7 @@
 
 /* SE4 i2c is used on this board; its SPI pinmux is not. */
 &qupv3_se4_i2c {
-	status = "ok";
+	status = "okay";
 };
 &qupv3_se4_spi {
 	/delete-property/ pinctrl-names;
@@ -332,7 +332,7 @@
 				sensor-direction = <6>;
 				sensor-index = <0>;
 				sensor-type = <2>;//OPPO_MAG
-				parameter-number= <18>;
+				parameter-number = <18>;
 				soft-mag-parameter = <1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0>; //e00 sign e01 sign...
 			};
 			/*
@@ -341,7 +341,7 @@
 				sensor-direction = <2>;
 				sensor-index = <0>;
 				sensor-type = <2>;//OPPO_MAG
-				parameter-number= <18>;
+				parameter-number = <18>;
 				soft-mag-parameter = <1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0>; //e00 sign e01 sign...
 			};*/
 			msensor@1 {
@@ -349,12 +349,12 @@
 				sensor-direction = <0>;
 				sensor-index = <1>;
 				sensor-type = <2>;//OPPO_MAG
-				parameter-number= <18>;
+				parameter-number = <18>;
 				soft-mag-parameter = <1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0>; //e00 sign e01 sign...
 			};
 			/*enum {STK3A5X=0x01,TCS3701=0x02,TCS3408=0x04,STK3A6X=0x08};*/
 			/*enum {NORMAL=0x01,UNDER_LCD=0x02,VIRTUAL_UNDER_LCD=0x03}*/
-	
+
 			/*virtual sensor
 			enum sensor_algo_id {
 				OPPO_PICKUP_DETECT,
@@ -470,7 +470,7 @@
 	                    pins = "gpio24";
 	                    functions = "gpio";
 	                };
-	
+
 	                config {
 	                    pins = "gpio24";
 	                    drive-strength = <2>;
@@ -485,7 +485,7 @@
 	                    pins = "gpio92";
 	                    functions = "gpio";
 	                };
-	
+
 	                config {
 	                    pins = "gpio92";
 	                    drive-strength = <2>;
@@ -507,7 +507,7 @@
 	                     input-enable;
 	                 };
 	             };
-	
+
 	             gpio_fpc_rst_default: gpio_fpc_rst_default {
 	                 mux {
 	                     pins = "gpio80";
@@ -527,7 +527,7 @@
 	                    pins = "gpio125";
 	                    function = "gpio";
 	                };
-	
+
 	                config {
 	                    pins = "gpio125";
 	                    drive-strength = <8>;
@@ -541,7 +541,7 @@
 	                    pins = "gpio119";
 	                    function = "gpio";
 	                };
-	
+
 	                config {
 	                    pins = "gpio119";
 	                    drive-strength = <8>;
@@ -555,7 +555,7 @@
 						pins = "gpio75", "gpio76";
 						function = "ter_mi2s";
 					};
-	
+
 					config {
 						pins = "gpio75", "gpio76";
 						drive-strength = <2>;   /* 2 mA */
@@ -563,13 +563,13 @@
 						output-low;
 					};
 				};
-	
+
 				ter_mi2s_active: ter_mi2s_active {
 					mux {
 						pins = "gpio75", "gpio76";
 						function = "ter_mi2s";
 					};
-	
+
 					config {
 						pins = "gpio75", "gpio76";
 						drive-strength = <8>;   /* 8 mA */
@@ -583,7 +583,7 @@
 						pins = "gpio77";
 						function = "ter_mi2s";
 					};
-	
+
 					config {
 						pins = "gpio77";
 						drive-strength = <2>;   /* 2 mA */
@@ -591,13 +591,13 @@
 						input-enable;
 					};
 				};
-	
+
 				ter_mi2s_sd0_active: ter_mi2s_sd0_active {
 					mux {
 						pins = "gpio77";
 						function = "ter_mi2s";
 					};
-	
+
 					config {
 						pins = "gpio77";
 						drive-strength = <8>;   /* 8 mA */
@@ -611,7 +611,7 @@
 						pins = "gpio78";
 						function = "ter_mi2s";
 					};
-	
+
 					config {
 						pins = "gpio78";
 						drive-strength = <2>;   /* 2 mA */
@@ -619,13 +619,13 @@
 						output-low;
 					};
 				};
-	
+
 				ter_mi2s_sd1_active: ter_mi2s_sd1_active {
 					mux {
 						pins = "gpio78";
 						function = "ter_mi2s";
 					};
-	
+
 					config {
 						pins = "gpio78";
 						drive-strength = <8>;   /* 8 mA */
@@ -639,7 +639,7 @@
 							pins = "gpio55", "gpio56";
 							function = "gpio";
 						};
-		
+
 						config {
 							pins = "gpio55", "gpio56";
 							drive-strength = <2>;
@@ -652,7 +652,7 @@
 							pins = "gpio55", "gpio56";
 							function = "gpio";
 						};
-		
+
 						config {
 							pins = "gpio55", "gpio56";
 							drive-strength = <2>;
@@ -667,7 +667,7 @@
 					pins = "gpio30";
 					function = "gpio";
 				};
-	
+
 				config {
 					pins = "gpio30";
 					bias-disable; /* No PULL */
@@ -680,7 +680,7 @@
 					pins = "gpio30";
 					function = "gpio";
 				};
-	
+
 				config {
 					pins = "gpio30";
 					bias-pull-down; /* PULL DOWN */
@@ -694,7 +694,7 @@
 					pins = "gpio28";
 					function = "gpio";
 				};
-	
+
 				config {
 					pins = "gpio28";
 					bias-disable; /* No PULL */
@@ -707,7 +707,7 @@
 					pins = "gpio28";
 					function = "gpio";
 				};
-	
+
 				config {
 					pins = "gpio28";
 					bias-pull-down; /* PULL DOWN */
@@ -721,7 +721,7 @@
 					pins = "gpio24";
 					function = "gpio";
 				};
-	
+
 				config {
 					pins = "gpio24";
 					bias-disable; /* No PULL */
@@ -734,7 +734,7 @@
 					pins = "gpio24";
 					function = "gpio";
 				};
-	
+
 				config {
 					pins = "gpio24";
 					bias-pull-down; /* PULL DOWN */
@@ -748,7 +748,7 @@
 					pins = "gpio25";
 					function = "gpio";
 				};
-	
+
 				config {
 					pins = "gpio25";
 					bias-disable; /* No PULL */
@@ -761,7 +761,7 @@
 					pins = "gpio25";
 					function = "gpio";
 				};
-	
+
 				config {
 					pins = "gpio25";
 					bias-pull-down; /* PULL DOWN */
@@ -779,137 +779,137 @@
 						pins = "gpio116";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio116";
 						drive-strength = <2>;
 						bias-pull-up;
 					};
 				};
-	
+
 				charging_switch1_sleep: charging_switch1_sleep {
 					mux {
 						pins = "gpio116";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio116";
 						drive-strength = <2>;
 						bias-pull-down;
 					};
 				};
-	
+
 				charging_reset_active: charging_reset_active {
 					mux {
 						pins = "gpio91";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio91";
 						drive-strength = <2>;
 						bias-pull-up;
 					};
 				};
-	
+
 				charging_reset_sleep: charging_reset_sleep {
 					mux {
 						pins = "gpio91";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio91";
 						drive-strength = <2>;
 						bias-pull-down;
 					};
 				};
-	
+
 				charging_clock_active: charging_clock_active {
 					mux {
 						pins = "gpio124";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio124";
 						drive-strength = <2>;
 						bias-pull-up;
 					};
 				};
-	
+
 				charging_clock_sleep: charging_clock_sleep {
 					mux {
 						pins = "gpio124";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio124";
 						drive-strength = <2>;
 						bias-pull-down;
 					};
 				};
-	
+
 				charging_data_active: charging_data_active {
 					mux {
 						pins = "gpio123";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio123";
 						drive-strength = <2>;
 						bias-pull-up;
 					};
 				};
-	
+
 				charging_data_sleep: charging_data_sleep {
 					mux {
 						pins = "gpio123";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio123";
 						drive-strength = <2>;
 						bias-pull-down;
 					};
 				};
-	
+
 				chargerid_switch_active: chargerid_switch_active {
 					mux {
 						pins = "gpio44";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio44";
 						drive-strength = <2>;
 						bias-pull-up;
 					};
 				};
-	
+
 				chargerid_switch_sleep: chargerid_switch_sleep {
 					mux {
 						pins = "gpio44";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio44";
 						drive-strength = <2>;
 						bias-pull-down;
 					};
 				};
-	
+
 				chargerid_switch_default: chargerid_switch_default {
 					mux {
 						pins = "gpio44";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio44";
 						drive-strength = <2>;
@@ -921,7 +921,7 @@
 						pins = "gpio21";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio21";
 						drive-strength = <2>;
@@ -929,13 +929,13 @@
 						output-low;
 					};
 				};
-	
+
 				ship_active: ship_active {
 					mux {
 						pins = "gpio21";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio21";
 						drive-strength = <2>;
@@ -943,13 +943,13 @@
 						output-high;
 					};
 				};
-	
+
 				ccdetect_active: ccdetect_active {
 					mux {
 						pins = "gpio95";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio95";
 						drive-strength = <2>;
@@ -957,13 +957,13 @@
 						bias-pull-up; /*PULL UP*/
 					};
 				};
-	
+
 				ccdetect_sleep: ccdetect_sleep {
 					mux {
 						pins = "gpio95";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio95";
 						drive-strength = <2>;
@@ -976,7 +976,7 @@
 						pins = "gpio51", "gpio52";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio51", "gpio52";
 						drive-strength = <2>;
@@ -984,13 +984,13 @@
 						bias-pull-down;
 					};
 				};
-	
+
 				chg_qupv3_se12_2uart_sleep: chg_qupv3_se12_2uart_sleep {
 					mux {
 						pins = "gpio51", "gpio52";
 						function = "gpio";
 					};
-	
+
 					config {
 						pins = "gpio51", "gpio52";
 						drive-strength = <2>;
@@ -1147,7 +1147,7 @@
 		flash-source = <&pm660l_flash0>;
 		torch-source = <&pm660l_torch0>;
 		switch-source = <&pm660l_switch0>;
-		status = "ok";
+		status = "okay";
 	};
 
 	led_flash_rear_aux: qcom,camera-flash@1 {
@@ -1157,7 +1157,7 @@
 		flash-source = <&pm660l_flash0 &pm660l_flash1>;
 		torch-source = <&pm660l_torch0 &pm660l_torch1>;
 		switch-source = <&pm660l_switch0>;
-		status = "ok";
+		status = "okay";
 	};
 
 	led_flash_front: qcom,camera-flash@2 {
@@ -1167,7 +1167,7 @@
 		flash-source = <&pm660l_flash2>;
 		torch-source = <&pm660l_torch2>;
 		switch-source = <&pm660l_switch1>;
-		status = "ok";
+		status = "okay";
 	};
 
 	/* Actuator supply on TLMM gpio40. */
@@ -1248,7 +1248,7 @@
 	/* Camera resource manager. */
 	qcom,cam-res-mgr {
 		compatible = "qcom,cam-res-mgr";
-		status = "ok";
+		status = "okay";
 	};
 
 	/* Actuators on CCI master 1. */
@@ -1321,7 +1321,7 @@
 					"CAM_RESET0";
 		sensor-mode = <0>;
 		cci-master = <1>;
-		status = "ok";
+		status = "okay";
 		clocks = <&clock_camcc CAM_CC_MCLK1_CLK>;
 		clock-names = "cam_clk";
 		clock-cntl-level = "turbo";
@@ -1357,7 +1357,7 @@
 					"CAM_RESET1";
 		sensor-mode = <0>;
 		cci-master = <1>;
-		status = "ok";
+		status = "okay";
 		clocks = <&clock_camcc CAM_CC_MCLK2_CLK>;
 		clock-names = "cam_clk";
 		clock-cntl-level = "turbo";
@@ -1393,7 +1393,7 @@
 					"CAM_RESET2";
 		sensor-mode = <0>;
 		cci-master = <0>;
-		status = "ok";
+		status = "okay";
 		clocks = <&clock_camcc CAM_CC_MCLK0_CLK>;
 		clock-names = "cam_clk";
 		clock-cntl-level = "turbo";
@@ -1437,7 +1437,7 @@
 					"CAM_RESET0";
 		sensor-mode = <0>;
 		cci-master = <1>;
-		status = "ok";
+		status = "okay";
 		clocks = <&clock_camcc CAM_CC_MCLK1_CLK>;
 		clock-names = "cam_clk";
 		clock-cntl-level = "turbo";
@@ -1480,7 +1480,7 @@
 					"CAM_RESET1";
 		sensor-mode = <0>;
 		cci-master = <1>;
-		status = "ok";
+		status = "okay";
 		clocks = <&clock_camcc CAM_CC_MCLK2_CLK>;
 		clock-names = "cam_clk";
 		clock-cntl-level = "turbo";
@@ -1523,7 +1523,7 @@
 					"CAM_RESET2";
 		sensor-mode = <0>;
 		cci-master = <0>;
-		status = "ok";
+		status = "okay";
 		clocks = <&clock_camcc CAM_CC_MCLK0_CLK>;
 		clock-names = "cam_clk";
 		clock-cntl-level = "turbo";

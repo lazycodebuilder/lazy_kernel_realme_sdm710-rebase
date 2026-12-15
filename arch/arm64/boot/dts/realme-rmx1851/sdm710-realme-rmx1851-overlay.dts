@@ -481,7 +481,7 @@
 	vdda-phy-max-microamp = <62900>;
 	vdda-pll-max-microamp = <18300>;
 
-	status = "ok";
+	status = "okay";
 };
 
 &ufshc_mem {
@@ -496,7 +496,7 @@
 	qcom,vddp-ref-clk-supply = <&pm660_l1>;
 	qcom,vddp-ref-clk-max-microamp = <100>;
 
-	status = "ok";
+	status = "okay";
 };
 
 &pm660l_switch1 {
@@ -510,7 +510,7 @@
 };
 
 &qupv3_se12_2uart {
-	status = "ok";
+	status = "okay";
 };
 
 &qupv3_se8_spi {
@@ -520,7 +520,7 @@
 /* Himax touch on SPI0, no-flash variant, irq gpio125, reset gpio99. */
 &qupv3_se0_spi {
 	/* Novatek device tree node */
-     status = "ok";
+     status = "okay";
      #address-cells = <1>;
      #size-cells = <0>;
      touchscreen@0 {
@@ -574,11 +574,11 @@
 };
 
 &qupv3_se10_i2c {
-	status = "ok";
+	status = "okay";
 };
 
 &qupv3_se6_4uart {
-	status = "ok";
+	status = "okay";
 };
 
 &sdhc_1 {
@@ -596,7 +596,7 @@
 	pinctrl-0 = <&sdc1_clk_on  &sdc1_cmd_on &sdc1_data_on &sdc1_rclk_on>;
 	pinctrl-1 = <&sdc1_clk_off &sdc1_cmd_off &sdc1_data_off &sdc1_rclk_off>;
 
-	status = "ok";
+	status = "okay";
 };
 
 /* SD card slot; card-detect gpio96 is active high here. */
@@ -615,7 +615,7 @@
 
 	cd-gpios = <&tlmm 96 0x0>;
 
-	status = "ok";
+	status = "okay";
 };
 
 /*
@@ -694,7 +694,7 @@
 				<&pm660_rradc 12>;
 		io-channel-names = "charger_temp",
 				"charger_temp_max";
-		status ="ok";
+		status = "okay";
 	};
 };
 
@@ -709,7 +709,7 @@
 				<&pm660_rradc 12>;
 		io-channel-names = "charger_temp",
 				"charger_temp_max";
-		status ="ok";
+		status = "okay";
 	};
 };
 
@@ -1418,7 +1418,7 @@
 / {
 	model = "Qualcomm Technologies, Inc. SDM710 PM660 + PM660A MTP";
 	compatible = "qcom,sdm670-mtp", "qcom,sdm670", "qcom,mtp";
-	qcom,msm-id =	<360 0x0>,
+	qcom,msm-id = <360 0x0>,
 			<393 0x0>;
 	qcom,board-id = <8 0>;
 	qcom,pmic-id = <0x0001001b 0x0001011a 0x0 0x0>,
