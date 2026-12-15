@@ -207,9 +207,9 @@
 	qcom,ship-gpio = <&tlmm 21 0x00>;
 	qcom,ccdetect-gpio = <&tlmm 95 0x00>;//OuYangBaiLi@BSP.CHG.Basic 2018/11/24 modify for otg
 	pinctrl-names = "chargerid_switch_active", "chargerid_switch_sleep", "chargerid_switch_default",
-					"ship_active", "ship_sleep",
-					"ccdetect_active", "ccdetect_sleep",
-					"chg_qupv3_se12_2uart_sleep", "chg_qupv3_se12_2uart_default";
+		"ship_active", "ship_sleep",
+		"ccdetect_active", "ccdetect_sleep",
+		"chg_qupv3_se12_2uart_sleep", "chg_qupv3_se12_2uart_default";
 	pinctrl-0 = <&chargerid_switch_active>;
 	pinctrl-1 = <&chargerid_switch_sleep>;
 	pinctrl-2 = <&chargerid_switch_default>;
@@ -381,21 +381,21 @@
 		qcom,dsi-ctrl = <&mdss_dsi0>;
 		qcom,dsi-phy = <&mdss_dsi_phy0>;
 		clocks = <&mdss_dsi0_pll BYTECLK_MUX_0_CLK>,
-			 <&mdss_dsi0_pll PCLK_MUX_0_CLK>,
-			 <&mdss_dsi0_pll BYTECLK_SRC_0_CLK>,
-			 <&mdss_dsi0_pll PCLK_SRC_0_CLK>,
-			 <&mdss_dsi0_pll SHADOW_BYTECLK_SRC_0_CLK>,
-			 <&mdss_dsi0_pll SHADOW_PCLK_SRC_0_CLK>;
+			<&mdss_dsi0_pll PCLK_MUX_0_CLK>,
+			<&mdss_dsi0_pll BYTECLK_SRC_0_CLK>,
+			<&mdss_dsi0_pll PCLK_SRC_0_CLK>,
+			<&mdss_dsi0_pll SHADOW_BYTECLK_SRC_0_CLK>,
+			<&mdss_dsi0_pll SHADOW_PCLK_SRC_0_CLK>;
 		clock-names = "mux_byte_clk", "mux_pixel_clk",
-			      "src_byte_clk", "src_pixel_clk",
-			      "shadow_byte_clk", "shadow_pixel_clk";
+			"src_byte_clk", "src_pixel_clk",
+			"shadow_byte_clk", "shadow_pixel_clk";
 
 		pinctrl-names = "panel_active", "panel_suspend";
 		pinctrl-0 = <&sde_dsi_active &sde_te_active>;
 		pinctrl-1 = <&sde_dsi_suspend &sde_te_suspend>;
 		qcom,platform-te-gpio = <&tlmm 10 0>;
 		qcom,platform-reset-gpio = <&tlmm 26 0>;
-                qcom,platform-en-gpio = <&tlmm 4 0>;
+		qcom,platform-en-gpio = <&tlmm 4 0>;
 		qcom,dsi-display-active;
 
 		qcom,dsi-panel = <&dsi_oppo18316himax_hx83112a_1080_2340_video>;
@@ -469,7 +469,7 @@
 
 /* SMB1355 chargers on the se10 I2C bus, from qcom. */
 &qupv3_se10_i2c {
-#include "../qcom/smb1355.dtsi"
+	#include "../qcom/smb1355.dtsi"
 };
 
 &pm660l_switch1 {
@@ -493,57 +493,57 @@
 /* Himax touch on SPI0, no-flash variant, irq gpio125, reset gpio99. */
 &qupv3_se0_spi {
 	/* Novatek device tree node */
-     status = "okay";
-     #address-cells = <1>;
-     #size-cells = <0>;
-     touchscreen@0 {
-         status = "okay";
-         compatible = "oppo,tp_noflash";
-         reg = <0>;
-         chip-name = "OPPO_TP_NOFLASH";
-         spi-max-frequency = <9600000>; //4800000,9600000,15000000,19200000
-         reset-gpio = <&tlmm 99 0x00>;
-         interrupt-parent = <&tlmm>;
-         interrupts = <125 0x01>;
-         irq-gpio = <&tlmm 125 0x2001>;
-         lcd-reset-gpio = <&tlmm 26 0x00>;
-         pinctrl-names = "default";
-         pinctrl-0 = <&ts_int_active &ts_reset_active>;
-         touchpanel,max-num-support = <10>;
-         touchpanel,tx-rx-num = <16 36>;
-         touchpanel,panel-coords = <1080 2340>;
-         touchpanel,display-coords = <1080 2340>;
-         incell_screen;
-         irq_need_dev_resume_ok;
-         fw_edge_limit_support;
-         black_gesture_support;
-         charger_pump_support;
-         headset_pump_support;
-         esd_handle_support;
-         black_gesture_test_support;
-         game_switch_support;
-         noflash_support;
-         lcd_trigger_load_tp_fw_support;
-         smart_gesture_support;
-         pressure_report_support;
-         fw_update_app_support;
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	touchscreen@0 {
+		status = "okay";
+		compatible = "oppo,tp_noflash";
+		reg = <0>;
+		chip-name = "OPPO_TP_NOFLASH";
+		spi-max-frequency = <9600000>; //4800000,9600000,15000000,19200000
+		reset-gpio = <&tlmm 99 0x00>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <125 0x01>;
+		irq-gpio = <&tlmm 125 0x2001>;
+		lcd-reset-gpio = <&tlmm 26 0x00>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&ts_int_active &ts_reset_active>;
+		touchpanel,max-num-support = <10>;
+		touchpanel,tx-rx-num = <16 36>;
+		touchpanel,panel-coords = <1080 2340>;
+		touchpanel,display-coords = <1080 2340>;
+		incell_screen;
+		irq_need_dev_resume_ok;
+		fw_edge_limit_support;
+		black_gesture_support;
+		charger_pump_support;
+		headset_pump_support;
+		esd_handle_support;
+		black_gesture_test_support;
+		game_switch_support;
+		noflash_support;
+		lcd_trigger_load_tp_fw_support;
+		smart_gesture_support;
+		pressure_report_support;
+		fw_update_app_support;
 
-        /*
-        *Virtual Key Config:
-        *1:touchpanel,button-type: <virtualkey_type  supportted_button-map>
-        *virtualkey_type:
-        *Type 1: using board_properties
-        *Type 2: using same IC (button zone&& touch zone are seprate)
-        *Type 3: using diffrent IC (button zone&& touch zone are seprate)
-        *Type 4: No need of virtual key process
-        *supportted_button-map:select|menu|home|back
-        *
-        *2:touchpanel,button-map
-        *type (X1,Y1)(X2,Y2)(X3,Y3)(Width_X,Hight_Y)--Only when button-type is 0
-        */
+		/*
+		 *Virtual Key Config:
+		 *1:touchpanel,button-type: <virtualkey_type  supportted_button-map>
+		 *virtualkey_type:
+		 *Type 1: using board_properties
+		 *Type 2: using same IC (button zone&& touch zone are seprate)
+		 *Type 3: using diffrent IC (button zone&& touch zone are seprate)
+		 *Type 4: No need of virtual key process
+		 *supportted_button-map:select|menu|home|back
+		 *
+		 *2:touchpanel,button-map
+		 *type (X1,Y1)(X2,Y2)(X3,Y3)(Width_X,Hight_Y)--Only when button-type is 0
+		 */
 
-        touchpanel,button-type = <4>;
-    };
+		touchpanel,button-type = <4>;
+	};
 };
 
 &qupv3_se10_i2c {
@@ -659,14 +659,14 @@
 &smb1355_0 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&smb_int_default
-			&smb_shutdown_default>;
+		&smb_shutdown_default>;
 	interrupt-parent = <&tlmm>;
 	interrupts = <54 IRQ_TYPE_LEVEL_LOW>;
 	smb1355_charger_0: qcom,smb1355-charger@1000 {
 		io-channels = <&pm660_rradc 2>,
-				<&pm660_rradc 12>;
+			<&pm660_rradc 12>;
 		io-channel-names = "charger_temp",
-				"charger_temp_max";
+			"charger_temp_max";
 		status = "okay";
 	};
 };
@@ -674,14 +674,14 @@
 &smb1355_1 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&smb_int_default
-			&smb_shutdown_default>;
+		&smb_shutdown_default>;
 	interrupt-parent = <&tlmm>;
 	interrupts = <54 IRQ_TYPE_LEVEL_LOW>;
 	smb1355_charger_1: qcom,smb1355-charger@1000 {
 		io-channels = <&pm660_rradc 2>,
-				<&pm660_rradc 12>;
+			<&pm660_rradc 12>;
 		io-channel-names = "charger_temp",
-				"charger_temp_max";
+			"charger_temp_max";
 		status = "okay";
 	};
 };
@@ -694,7 +694,7 @@
 
 		pinctrl-names = "default";
 		pinctrl-0 = <&key_vol_up_default
-			     &key_vol_down_default>;
+			&key_vol_down_default>;
 
 		vol_up {
 			label = "volume_up";
@@ -793,12 +793,12 @@
 		qcom,vooc-fw-type = <7>;
 
 		pinctrl-names = "switch1_act_switch2_act", "switch1_sleep_switch2_sleep",
-						"switch1_act_switch3_act", "switch1_sleep_switch3_sleep",
-						"switch1_act_switch2_sleep", "switch1_sleep_switch2_act",
-						"clock_active","clock_sleep",
-						"data_active","data_sleep",
-						"reset_active","reset_sleep";
-						//"vooc_mcu_id_default";
+			"switch1_act_switch3_act", "switch1_sleep_switch3_sleep",
+			"switch1_act_switch2_sleep", "switch1_sleep_switch2_act",
+			"clock_active","clock_sleep",
+			"data_active","data_sleep",
+			"reset_active","reset_sleep";
+		//"vooc_mcu_id_default";
 		pinctrl-0 = <&charging_switch1_active>;
 		pinctrl-1 = <&charging_switch1_sleep >;
 		pinctrl-2 = <&charging_switch1_active>;
@@ -896,11 +896,11 @@
 	qcom,cdc-dmic-gpios = <&cdc_dmic_gpios>;
 
 	asoc-codec = <&stub_codec>, <&msm_digital_codec>,
-		     <&pmic_analog_codec>,
-		     <&ext_disp_audio_codec>;
+		<&pmic_analog_codec>,
+		<&ext_disp_audio_codec>;
 	asoc-codec-names = "msm-stub-codec.1", "msm-dig-codec",
-			   "analog-codec",
-			   "msm-ext-disp-audio-codec-rx";
+		"analog-codec",
+		"msm-ext-disp-audio-codec-rx";
 	qcom,wsa-disable;
 	qcom,wsa-max-devs = <0>;
 
@@ -919,11 +919,11 @@
 		compatible = "qcom,msm-cdc-pinctrl";
 		pinctrl-names = "aud_active", "aud_sleep";
 		pinctrl-0 = <&cdc_pdm_clk_active &cdc_pdm_sync_active
-			     &cdc_pdm_rx0_active &cdc_pdm_rx1_2_active
-			     &cdc_pdm_2_gpios_active>;
+			&cdc_pdm_rx0_active &cdc_pdm_rx1_2_active
+			&cdc_pdm_2_gpios_active>;
 		pinctrl-1 = <&cdc_pdm_clk_sleep &cdc_pdm_sync_sleep
-			     &cdc_pdm_rx0_sleep &cdc_pdm_rx1_2_sleep
-			     &cdc_pdm_2_gpios_sleep>;
+			&cdc_pdm_rx0_sleep &cdc_pdm_rx1_2_sleep
+			&cdc_pdm_2_gpios_sleep>;
 		qcom,lpi-gpios;
 	};
 
@@ -939,9 +939,9 @@
 		compatible = "qcom,msm-cdc-pinctrl";
 		pinctrl-names = "aud_active", "aud_sleep";
 		pinctrl-0 = <&cdc_dmic12_gpios_active
-			     &cdc_dmic34_gpios_active>;
+			&cdc_dmic34_gpios_active>;
 		pinctrl-1 = <&cdc_dmic12_gpios_sleep
-			     &cdc_dmic34_gpios_sleep>;
+			&cdc_dmic34_gpios_sleep>;
 		qcom,lpi-gpios;
 	};
 
@@ -950,9 +950,9 @@
 		compatible = "qcom,msm-cdc-pinctrl";
 		pinctrl-names = "aud_active", "aud_sleep";
 		pinctrl-0 = <&ter_i2s_data0_active &ter_i2s_data1_active
-			     &ter_i2s_sck_active>;
+			&ter_i2s_sck_active>;
 		pinctrl-1 = <&ter_i2s_data0_sleep &ter_i2s_data1_sleep
-			     &ter_i2s_sck_sleep>;
+			&ter_i2s_sck_sleep>;
 	};
 
 };
@@ -977,33 +977,33 @@
 		#size-cells = <0>;
 		interrupt-parent = <&spmi_bus>;
 		interrupts = <0x3 0xf0 0x0 IRQ_TYPE_NONE>,
-			     <0x3 0xf0 0x1 IRQ_TYPE_NONE>,
-			     <0x3 0xf0 0x2 IRQ_TYPE_NONE>,
-			     <0x3 0xf0 0x3 IRQ_TYPE_NONE>,
-			     <0x3 0xf0 0x4 IRQ_TYPE_NONE>,
-			     <0x3 0xf0 0x5 IRQ_TYPE_NONE>,
-			     <0x3 0xf0 0x6 IRQ_TYPE_NONE>,
-			     <0x3 0xf0 0x7 IRQ_TYPE_NONE>,
-			     <0x3 0xf1 0x0 IRQ_TYPE_NONE>,
-			     <0x3 0xf1 0x1 IRQ_TYPE_NONE>,
-			     <0x3 0xf1 0x2 IRQ_TYPE_NONE>,
-			     <0x3 0xf1 0x3 IRQ_TYPE_NONE>,
-			     <0x3 0xf1 0x4 IRQ_TYPE_NONE>,
-			     <0x3 0xf1 0x5 IRQ_TYPE_NONE>;
+			<0x3 0xf0 0x1 IRQ_TYPE_NONE>,
+			<0x3 0xf0 0x2 IRQ_TYPE_NONE>,
+			<0x3 0xf0 0x3 IRQ_TYPE_NONE>,
+			<0x3 0xf0 0x4 IRQ_TYPE_NONE>,
+			<0x3 0xf0 0x5 IRQ_TYPE_NONE>,
+			<0x3 0xf0 0x6 IRQ_TYPE_NONE>,
+			<0x3 0xf0 0x7 IRQ_TYPE_NONE>,
+			<0x3 0xf1 0x0 IRQ_TYPE_NONE>,
+			<0x3 0xf1 0x1 IRQ_TYPE_NONE>,
+			<0x3 0xf1 0x2 IRQ_TYPE_NONE>,
+			<0x3 0xf1 0x3 IRQ_TYPE_NONE>,
+			<0x3 0xf1 0x4 IRQ_TYPE_NONE>,
+			<0x3 0xf1 0x5 IRQ_TYPE_NONE>;
 		interrupt-names = "spk_cnp_int",
-				   "spk_clip_int",
-				   "spk_ocp_int",
-				   "ins_rem_det1",
-				   "but_rel_det",
-				   "but_press_det",
-				   "ins_rem_det",
-				   "mbhc_int",
-				   "ear_ocp_int",
-				   "hphr_ocp_int",
-				   "hphl_ocp_det",
-				   "ear_cnp_int",
-				   "hphr_cnp_int",
-				   "hphl_cnp_int";
+			"spk_clip_int",
+			"spk_ocp_int",
+			"ins_rem_det1",
+			"but_rel_det",
+			"but_press_det",
+			"ins_rem_det",
+			"mbhc_int",
+			"ear_ocp_int",
+			"hphr_ocp_int",
+			"hphl_ocp_det",
+			"ear_cnp_int",
+			"hphr_cnp_int",
+			"hphl_cnp_int";
 
 		cdc-vdda-cp-supply = <&pm660_s4>;
 		qcom,cdc-vdda-cp-voltage = <1900000 2050000>;
@@ -1028,11 +1028,11 @@
 		qcom,cdc-mclk-clk-rate = <9600000>;
 
 		qcom,cdc-static-supplies = "cdc-vdda-cp",
-					   "cdc-vdd-pa";
+			"cdc-vdd-pa";
 
 		qcom,cdc-on-demand-supplies = "cdc-vdd-mic-bias",
-					      "cdc-vdda18-l10",
-					      "cdc-vdd-l1";
+			"cdc-vdda18-l10",
+			"cdc-vdd-l1";
 
 		/*
 		 * Not marking address @ as driver searches this child
@@ -1049,11 +1049,11 @@
 	model = "Qualcomm Technologies, Inc. SDM710 PM660 + PM660A MTP";
 	compatible = "qcom,sdm670-mtp", "qcom,sdm670", "qcom,mtp";
 	qcom,msm-id = <360 0x0>,
-			<393 0x0>;
+		<393 0x0>;
 	qcom,board-id = <8 0>;
 	qcom,pmic-id = <0x0001001b 0x0001011a 0x0 0x0>,
-		       <0x0001001b 0x0002001a 0x0 0x0>,
-		       <0x0001001b 0x0202001a 0x0 0x0>;
+		<0x0001001b 0x0002001a 0x0 0x0>,
+		<0x0001001b 0x0202001a 0x0 0x0>;
 	/* Stock bootloader picks the dtbo overlay by project number. */
 	oppo,prjversion = <1 18621>;
 };
