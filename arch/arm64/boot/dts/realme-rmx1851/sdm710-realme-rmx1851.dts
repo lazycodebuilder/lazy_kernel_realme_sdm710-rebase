@@ -1157,7 +1157,7 @@
 		flash-source = <&pm660l_flash0 &pm660l_flash1>;
 		torch-source = <&pm660l_torch0 &pm660l_torch1>;
 		switch-source = <&pm660l_switch0>;
-		status = "okay";
+		status = "disabled";
 	};
 
 	led_flash_front: qcom,camera-flash@2 {
@@ -1167,7 +1167,7 @@
 		flash-source = <&pm660l_flash2>;
 		torch-source = <&pm660l_torch2>;
 		switch-source = <&pm660l_switch1>;
-		status = "okay";
+		status = "disabled";
 	};
 
 	/* Actuator supply on TLMM gpio40. */
@@ -1276,6 +1276,7 @@
 		rgltr-min-voltage = <2800000>;
 		rgltr-max-voltage = <2800000>;
 		rgltr-load-current = <0>;
+		status = "disabled";
 	};
 
 	actuator_front: qcom,actuator@2 {
@@ -1289,6 +1290,7 @@
 		rgltr-min-voltage = <2800000>;
 		rgltr-max-voltage = <2800000>;
 		rgltr-load-current = <0>;
+		status = "disabled";
 	};
 
 	/* EEPROMs: rear @0, front @1, rear-aux @2. */
