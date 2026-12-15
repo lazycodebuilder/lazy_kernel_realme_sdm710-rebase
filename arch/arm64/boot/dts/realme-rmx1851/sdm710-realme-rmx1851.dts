@@ -1053,6 +1053,16 @@
 	/delete-node/ cam_sensor_6dof_vio;
 };
 
+/*
+ * No tavil or tasha codec is fitted, the internal codec is the
+ * fitted one, so their disabled sound cards go. The overlay
+ * drops the rest of that cluster.
+ */
+&soc {
+	/delete-node/ sound-tavil;
+	/delete-node/ sound-tasha;
+};
+
 /* PM660L pins: camera DVDD and the old volume-key pin are unused. */
 &pm660l_gpios {
 	/delete-node/ camera_rear_dvdd_en;
