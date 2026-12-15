@@ -480,8 +480,6 @@
 	vdda-pll-supply = <&pm660_l1>; /* 1.2v */
 	vdda-phy-max-microamp = <62900>;
 	vdda-pll-max-microamp = <18300>;
-
-	status = "okay";
 };
 
 &ufshc_mem {
@@ -495,8 +493,6 @@
 
 	qcom,vddp-ref-clk-supply = <&pm660_l1>;
 	qcom,vddp-ref-clk-max-microamp = <100>;
-
-	status = "okay";
 };
 
 &pm660l_switch1 {
