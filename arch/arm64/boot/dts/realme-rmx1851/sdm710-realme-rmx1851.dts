@@ -1075,12 +1075,8 @@
 
 /* Remaining pin changes: camera, display, audio. */
 &tlmm {
-	aqt_intr {
-		aqt_intr_default {
-			mux { pins = "gpio42"; };
-			config { pins = "gpio42"; };
-		};
-	};
+	/delete-node/ aqt_intr;
+	/delete-node/ aqt_rst_gpio;
 	cam_sensor_mclk0_active { config { drive-strength = <6>; }; };
 	cam_sensor_mclk0_suspend { config { drive-strength = <6>; }; };
 	cam_sensor_mclk1_active { config { drive-strength = <6>; }; };
