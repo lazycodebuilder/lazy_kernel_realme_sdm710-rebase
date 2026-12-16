@@ -127,7 +127,7 @@
 		reg = <0 0x98a15000 0 0x2000>;
 	};
 
-	secure_dsp_mem: secure_dsp_region {
+	secure_dsp_mem: secure_dsp_region@a7800000 {
 		compatible = "removed-dma-pool";
 		no-map;
 		reg = <0 0xa7800000 0 0xc00000>;
