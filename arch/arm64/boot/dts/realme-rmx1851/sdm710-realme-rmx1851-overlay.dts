@@ -245,17 +245,12 @@
 
 /*
  * USB is micro-USB, not USB-C: high-speed only through the QUSB
- * phy plus the nop phy. The se3 I2C bus is off too: there is
- * no NFC chip on it.
+ * phy plus the nop phy.
  */
 &usb0 {
 	dwc3@a600000 {
 		maximum-speed = "high-speed";
 	};
-};
-
-&qupv3_se3_i2c {
-	status = "disabled";
 };
 
 /*
@@ -520,15 +515,6 @@
 		ak4376,reset-gpio = <&tlmm 50 0x00>;
 		status = "okay";
 	};
-};
-
-/*
- * No Synaptics touch variant: Himax on SPI0 is fitted (above),
- * so this I2C bus stays off and the stock synaptics17081 node
- * is dropped.
- */
-&qupv3_se9_i2c {
-	status = "disabled";
 };
 
 &tlmm {

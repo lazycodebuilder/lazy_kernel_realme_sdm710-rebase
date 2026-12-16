@@ -40,6 +40,7 @@
 	i2c2 = &qupv3_se4_i2c;
 	/delete-property/ ufshc1;
 	/delete-property/ spi0;
+	/delete-property/ i2c1;
 };
 
 /*
@@ -174,11 +175,6 @@
 /* SE4 i2c is used on this board. */
 &qupv3_se4_i2c {
 	status = "okay";
-};
-&qupv3_se12_i2c {
-	/delete-property/ pinctrl-names;
-	/delete-property/ pinctrl-0;
-	/delete-property/ pinctrl-1;
 };
 /* pm660_l18 rail, used by board devices. */
 &soc {
@@ -1068,6 +1064,46 @@
 	/delete-node/ qupv3_se13_spi_pins;
 	/delete-node/ qupv3_se14_spi_pins;
 	/delete-node/ qupv3_se15_spi_pins;
+};
+
+/*
+ * Disabled QUPv3 I2C buses and their pin groups, and the
+ * i2c1 alias that pointed at the disabled se3 bus. The se4
+ * bus (speaker amp and DAC, alias i2c2) and the se10 bus
+ * (gauge and VOOC, alias i2c0) stay.
+ */
+&soc {
+	/delete-node/ i2c@880000;
+	/delete-node/ i2c@884000;
+	/delete-node/ i2c@888000;
+	/delete-node/ i2c@88c000;
+	/delete-node/ i2c@894000;
+	/delete-node/ i2c@898000;
+	/delete-node/ i2c@89c000;
+	/delete-node/ i2c@a80000;
+	/delete-node/ i2c@a84000;
+	/delete-node/ i2c@a8c000;
+	/delete-node/ i2c@a90000;
+	/delete-node/ i2c@a94000;
+	/delete-node/ i2c@a98000;
+	/delete-node/ i2c@a9c000;
+};
+
+&tlmm {
+	/delete-node/ qupv3_se0_i2c_pins;
+	/delete-node/ qupv3_se1_i2c_pins;
+	/delete-node/ qupv3_se2_i2c_pins;
+	/delete-node/ qupv3_se3_i2c_pins;
+	/delete-node/ qupv3_se5_i2c_pins;
+	/delete-node/ qupv3_se6_i2c_pins;
+	/delete-node/ qupv3_se7_i2c_pins;
+	/delete-node/ qupv3_se8_i2c_pins;
+	/delete-node/ qupv3_se9_i2c_pins;
+	/delete-node/ qupv3_se11_i2c_pins;
+	/delete-node/ qupv3_se12_i2c_pins;
+	/delete-node/ qupv3_se13_i2c_pins;
+	/delete-node/ qupv3_se14_i2c_pins;
+	/delete-node/ qupv3_se15_i2c_pins;
 };
 
 /* PM660L pins: camera DVDD, the old volume-key and home-key pins are unused. */
