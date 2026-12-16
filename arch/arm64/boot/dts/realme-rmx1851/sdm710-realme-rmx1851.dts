@@ -1001,6 +1001,27 @@
 	};
 };
 
+/*
+ * Disabled timer frames (only frame@0x17ca0000 is used) and the
+ * disabled PCIe and secondary USB GDSCs. There is no PCIe node
+ * in this tree and the USB controller uses its own GDSC.
+ */
+&{/soc/timer@0x17c90000} {
+	/delete-node/ frame@17cc0000;
+	/delete-node/ frame@17cd0000;
+	/delete-node/ frame@17ce0000;
+	/delete-node/ frame@17cf0000;
+	/delete-node/ frame@17d00000;
+	/delete-node/ frame@17d10000;
+};
+
+&soc {
+	/delete-node/ qcom,gdsc@0x16b004;
+	/delete-node/ qcom,gdsc@0x18d004;
+	/delete-node/ qcom,gdsc@0x17d03c;
+	/delete-node/ qcom,gdsc@0x110004;
+};
+
 /* PM660L pins: camera DVDD, the old volume-key and home-key pins are unused. */
 &pm660l_gpios {
 	/delete-node/ camera_rear_dvdd_en;
