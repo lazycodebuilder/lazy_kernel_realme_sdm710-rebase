@@ -1054,13 +1054,20 @@
 	/delete-node/ sound-tasha;
 };
 
-/* PM660L pins: camera DVDD and the old volume-key pin are unused. */
+/* PM660L pins: camera DVDD, the old volume-key and home-key pins are unused. */
 &pm660l_gpios {
 	/delete-node/ camera_rear_dvdd_en;
 	/delete-node/ camera_dvdd_en;
 	/delete-node/ camera0_dvdd_en_default;
 	/delete-node/ camera1_dvdd_en_default;
 	/delete-node/ key_vol_up;
+	/delete-node/ key_home;
+};
+
+/* PM660 pins: no NFC chip and no tasha codec is fitted. */
+&pm660_gpios {
+	/delete-node/ nfc_clk;
+	/delete-node/ tasha_mclk;
 };
 
 /* Remaining pin changes: camera, display, audio. */
