@@ -232,12 +232,12 @@ static struct snd_pcm_hw_constraint_list constraints_12_24 = {
 static  struct dentry *tfa98xx_debugfs;
 #endif
 #define TFA98XX_DEBUG_FS_NAME "ftm_tfa98xx"
-static int ftm_mode = 0;
+int tfa98xx_ftm_mode = 0;
 static char ftm_load_file[15] = "load_file_ok";
 static char ftm_clk[9] = "clk_ok";
-static char ftm_SpeakerCalibration[17] = "calibration_ok";
+char tfa98xx_ftm_SpeakerCalibration[17] = "calibration_ok";
 static char ftm_path[15] = "open_path_ok";
-static char ftm_spk_resistance[24] = "speaker_resistance_ok";
+char tfa98xx_ftm_spk_resistance[24] = "speaker_resistance_ok";
 static char ftm_tfa98xx_flag[5] = "fail";
 #ifndef BOOT_MODE_FACTORY
 #define BOOT_MODE_FACTORY 3
@@ -259,11 +259,11 @@ static ssize_t kernel_debug_read(struct file *file, char __user *buf,
 #if 1
     n += scnprintf(buffer + n, size - n, "%s ", ftm_load_file);
     n += scnprintf(buffer + n, size - n, "%s ", ftm_clk);
-    n += scnprintf(buffer + n, size - n, "%s ", ftm_SpeakerCalibration);
+    n += scnprintf(buffer + n, size - n, "%s ", tfa98xx_ftm_SpeakerCalibration);
     n += scnprintf(buffer + n, size - n, "%s ", ftm_path);
-    n += scnprintf(buffer + n, size - n, "%s ", ftm_spk_resistance);
+    n += scnprintf(buffer + n, size - n, "%s ", tfa98xx_ftm_spk_resistance);
     n += scnprintf(buffer + n, size - n, "%s ", ftm_tfa98xx_flag);
-    n += scnprintf(buffer + n, size - n, "%d ", ftm_mode);
+    n += scnprintf(buffer + n, size - n, "%d ", tfa98xx_ftm_mode);
 #endif
     return simple_read_from_buffer(buf, count, pos, buffer, n);
 }
@@ -311,7 +311,7 @@ static enum Tfa98xx_Error tfa98xx_tfa_start(struct tfa98xx *tfa98xx, int next_pr
     {
         pr_err("%s: Failed to read reg\n", __func__);
     }
-    if(ftm_mode == BOOT_MODE_FACTORY)
+    if(tfa98xx_ftm_mode == BOOT_MODE_FACTORY)
     {
         if(!(reg & TFA98XX_STATUSREG_AREFS_MSK))
         {
@@ -2707,7 +2707,7 @@ static void tfa98xx_container_loaded(const struct firmware *cont, void *context)
     pr_debug("%d nprof\n", container->nprof);
     #ifdef OPLUS_ARCH_EXTENDS
     /*xiang.fei@PSW.MM.AudioDriver.FTM, 2017/02/15, Add for ringing*/
-    if(ftm_mode == BOOT_MODE_FACTORY)
+    if(tfa98xx_ftm_mode == BOOT_MODE_FACTORY)
     {
         ret = tfa_load_cnt(container, container_size);
         if(ret)
@@ -3028,7 +3028,7 @@ static void tfa98xx_dsp_init(struct tfa98xx *tfa98xx)
         #ifdef OPLUS_ARCH_EXTENDS
         /*xiang.fei@PSW.MM.AudioDriver.FTM, 2017/02/15, Add for ringing*/
         //add for open path fail
-        if(ftm_mode == BOOT_MODE_FACTORY)
+        if(tfa98xx_ftm_mode == BOOT_MODE_FACTORY)
         {
             strcpy(ftm_path, "open_path_fail");
 
@@ -3038,7 +3038,7 @@ static void tfa98xx_dsp_init(struct tfa98xx *tfa98xx)
     #ifdef OPLUS_ARCH_EXTENDS
     /*xiang.fei@PSW.MM.AudioDriver.FTM, 2017/02/15, Add for ringing*/
     /*add for a flag that tfa98xx is started finish*/
-    if((!tfa98xx->init_count) && (ftm_mode == BOOT_MODE_FACTORY))
+    if((!tfa98xx->init_count) && (tfa98xx_ftm_mode == BOOT_MODE_FACTORY))
     {
         pr_info("tfa98xx_dsp_init finish\n");
         strcpy(ftm_tfa98xx_flag, "ok");
@@ -3984,8 +3984,8 @@ static int tfa98xx_i2c_probe(struct i2c_client *i2c,
                      S_IFREG | S_IRUGO | S_IWUSR, NULL, &tfa98xx_debug_ops, (void *)TFA98XX_DEBUG_FS_NAME);
     #endif /*CONFIG_DEBUG_FS*/
 
-    ftm_mode = get_boot_mode();
-    pr_err("ftm_mode=%d\n", ftm_mode);
+    tfa98xx_ftm_mode = get_boot_mode();
+    pr_err("ftm_mode=%d\n", tfa98xx_ftm_mode);
 #endif /* OPLUS_ARCH_EXTENDS */
     /* Register the sysfs files for climax backdoor access */
     ret = device_create_bin_file(&i2c->dev, &dev_attr_rw);

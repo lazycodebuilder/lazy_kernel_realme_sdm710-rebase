@@ -27,9 +27,9 @@
 
 #ifdef OPLUS_ARCH_EXTENDS
 /*xiang.fei@PSW.MM.AudioDriver.FTM, 2017/02/15, Add for ringing*/
-extern int ftm_mode;
-extern char ftm_SpeakerCalibration[17];
-extern char ftm_spk_resistance[24];
+extern int tfa98xx_ftm_mode;
+extern char tfa98xx_ftm_SpeakerCalibration[17];
+extern char tfa98xx_ftm_spk_resistance[24];
 #ifndef BOOT_MODE_FACTORY
 #define BOOT_MODE_FACTORY 3
 #endif
@@ -2739,12 +2739,12 @@ enum Tfa98xx_Error tfaRunSpeakerCalibration(Tfa98xx_handle_t handle, int profile
             pr_info("%s: %d mOhms \n", __func__, handles_local[handle].mohm[0]);
             #ifdef OPLUS_ARCH_EXTENDS
             /*xiang.fei@PSW.MM.AudioDriver.FTM, 2017/02/15, Add for ringing*/
-            if(ftm_mode == BOOT_MODE_FACTORY)
+            if(tfa98xx_ftm_mode == BOOT_MODE_FACTORY)
             {
                 if((handles_local[handle].mohm[0] < 6000) || (handles_local[handle].mohm[0] > 10500))//6ohm - 10.5ohm
                 {
                     pr_info("speaker_component_fail\n");
-                    strcpy(ftm_spk_resistance, "speaker_resistance_fail");
+                    strcpy(tfa98xx_ftm_spk_resistance, "speaker_resistance_fail");
                     err = Tfa98xx_Error_Fail;
                 }
             }
@@ -3077,9 +3077,9 @@ enum Tfa98xx_Error tfaRunWaitCalibration(Tfa98xx_handle_t handle, int *calibrate
     if(*calibrateDone != 1) {
     #ifdef OPLUS_ARCH_EXTENDS
     /*xiang.fei@PSW.MM.AudioDriver.FTM, 2017/02/15, Add for ringing*/
-    if(ftm_mode == BOOT_MODE_FACTORY)
+    if(tfa98xx_ftm_mode == BOOT_MODE_FACTORY)
     {
-        strcpy(ftm_SpeakerCalibration, "calibration_fail");
+        strcpy(tfa98xx_ftm_SpeakerCalibration, "calibration_fail");
     }
     #endif /* OPLUS_ARCH_EXTENDS */
         pr_err("Calibration failed! \n");
@@ -3167,7 +3167,7 @@ enum Tfa98xx_Error tfa_start(int next_profile, int *vstep)
         pr_info("tfa_start %d mOhms \n", handles_local[dev].mohm[0]);
         #ifdef OPLUS_ARCH_EXTENDS
         /*xiang.fei@PSW.MM.AudioDriver.FTM, 2017/02/15, Add for ringing*/
-        if(ftm_mode == BOOT_MODE_FACTORY)
+        if(tfa98xx_ftm_mode == BOOT_MODE_FACTORY)
         {
             while(( err != Tfa98xx_Error_Ok) && Calibration_count < 1)
             {

@@ -22,9 +22,9 @@
 
 #ifdef OPLUS_ARCH_EXTENDS
 /*Jianfeng.Qiu@PSW.MM.AudioDriver.FTM.1226731, 2018/05/12, Add for FTM*/
-extern int ftm_mode;
-extern char ftm_SpeakerCalibration[17];
-extern char ftm_spk_resistance[24];
+extern int tfa98xx_v6_ftm_mode;
+extern char tfa98xx_v6_ftm_SpeakerCalibration[17];
+extern char tfa98xx_v6_ftm_spk_resistance[24];
 
 #ifndef BOOT_MODE_FACTORY
 #define BOOT_MODE_FACTORY 3
@@ -2946,8 +2946,8 @@ enum Tfa98xx_Error tfaRunSpeakerCalibration_result_v6(struct tfa_device *tfa, in
 		if ((tfa->mohm[0] < tfa->min_mohms) || (tfa->mohm[0] > tfa->max_mohms)) {
 			pr_info("speaker_resistance_fail\n");
 			/*Jianfeng.Qiu@PSW.MM.AudioDriver.FTM.1226731, 2018/05/12, Add for FTM*/
-			if (ftm_mode == BOOT_MODE_FACTORY) {
-				strcpy(ftm_spk_resistance, "speaker_resistance_fail");
+			if (tfa98xx_v6_ftm_mode == BOOT_MODE_FACTORY) {
+				strcpy(tfa98xx_v6_ftm_spk_resistance, "speaker_resistance_fail");
 			}
 			/*Jianfeng.Qiu@PSW.MM.AudioDriver.FTM.1226731, 2018/05/12, Add for FTM end*/
 			g_speaker_resistance_fail = true;
@@ -3258,8 +3258,8 @@ enum Tfa98xx_Error tfaRunWaitCalibration_v6(struct tfa_device *tfa, int *calibra
 	if (*calibrateDone != 1) {
 		#ifdef OPLUS_ARCH_EXTENDS
 		/*Jianfeng.Qiu@PSW.MM.AudioDriver.FTM.1226731, 2018/05/12, Add for FTM*/
-		if (ftm_mode == BOOT_MODE_FACTORY) {
-			strcpy(ftm_SpeakerCalibration, "calibration_fail");
+		if (tfa98xx_v6_ftm_mode == BOOT_MODE_FACTORY) {
+			strcpy(tfa98xx_v6_ftm_SpeakerCalibration, "calibration_fail");
 		}
 		#endif /* OPLUS_ARCH_EXTENDS */
 		pr_err("Calibration failed! \n");
