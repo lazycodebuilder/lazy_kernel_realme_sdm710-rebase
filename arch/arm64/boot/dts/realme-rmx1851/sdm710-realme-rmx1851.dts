@@ -1102,6 +1102,17 @@
 	/delete-node/ qupv3_se15_i2c_pins;
 };
 
+/*
+ * The second DSI controller, phy and PLL. This phone has one
+ * panel on the first DSI link (ctrl0, phy at ae94400 and its
+ * PLL stay), so the disabled second link goes.
+ */
+&soc {
+	/delete-node/ qcom,mdss_dsi_ctrl1@ae96000;
+	/delete-node/ qcom,mdss_dsi_phy0@ae96400;
+	/delete-node/ qcom,mdss_dsi_pll@ae96a00;
+};
+
 /* PM660L pins: camera DVDD, the old volume-key and home-key pins are unused. */
 &pm660l_gpios {
 	/delete-node/ camera_rear_dvdd_en;
