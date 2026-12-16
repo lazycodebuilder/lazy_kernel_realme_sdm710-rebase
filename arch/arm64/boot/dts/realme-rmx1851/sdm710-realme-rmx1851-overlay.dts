@@ -583,6 +583,9 @@
 	xo-therm-step {
 		status = "disabled";
 	};
+	xo-therm-605-step {
+		status = "disabled";
+	};
 };
 /* bq27541 gauge and STM8S VOOC MCU on the se10 I2C bus. */
 &qupv3_se10_i2c {

@@ -421,10 +421,16 @@
 	};
 };
 
-/* BCL low-vbat zones deleted (charging handled by oplus code). */
+/*
+ * BCL low-vbat zones deleted (charging handled by oplus code).
+ * The xo step zones are deleted here too; the overlay adds back
+ * only their battery trips and cooling maps, disabled.
+ */
 &thermal_zones {
 	/delete-node/ vbat_low;
 	/delete-node/ vbat_too_low;
+	/delete-node/ xo-therm-step;
+	/delete-node/ xo-therm-605-step;
 };
 
 /*
