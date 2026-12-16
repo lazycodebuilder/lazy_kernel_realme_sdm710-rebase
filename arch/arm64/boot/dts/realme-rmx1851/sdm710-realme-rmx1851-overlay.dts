@@ -25,7 +25,7 @@
  *
  * So the qcom files are included where every realme change is an
  * addition or an overwrite on such a label, or on a base label:
- * sdm670-pmic-overlay.dtsi, pm660a.dtsi, smb1355.dtsi, the battery
+ * sdm670-pmic-overlay.dtsi, pm660a.dtsi, the battery
  * data files and sdm670-lpi.dtsi. The display, board
  * (mtp) and audio sections below are written out with the realme
  * values, because the qcom versions define nodes and properties
@@ -356,11 +356,6 @@
  * stock board description, in the stock order.
  */
 
-/* SMB1355 chargers on the se10 I2C bus, from qcom. */
-&qupv3_se10_i2c {
-	#include "../qcom/smb1355.dtsi"
-};
-
 &pm660l_switch1 {
 	pinctrl-names = "led_enable", "led_disable";
 	pinctrl-0 = <&flash_led3_front_en>;
@@ -505,51 +500,6 @@
 		compatible = "akm,ak4376";
 		reg = <0x10>;
 		ak4376,reset-gpio = <&tlmm 50 0x00>;
-		status = "okay";
-	};
-};
-
-&tlmm {
-	smb_int_default: smb_int_default {
-		mux {
-			pins = "gpio54";
-			function = "gpio";
-		};
-		config {
-			pins = "gpio54";
-			drive-strength = <2>;
-			bias-pull-up;
-			input-enable;
-		};
-	};
-};
-
-&smb1355_0 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&smb_int_default
-		&smb_shutdown_default>;
-	interrupt-parent = <&tlmm>;
-	interrupts = <54 IRQ_TYPE_LEVEL_LOW>;
-	smb1355_charger_0: qcom,smb1355-charger@1000 {
-		io-channels = <&pm660_rradc 2>,
-			<&pm660_rradc 12>;
-		io-channel-names = "charger_temp",
-			"charger_temp_max";
-		status = "okay";
-	};
-};
-
-&smb1355_1 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&smb_int_default
-		&smb_shutdown_default>;
-	interrupt-parent = <&tlmm>;
-	interrupts = <54 IRQ_TYPE_LEVEL_LOW>;
-	smb1355_charger_1: qcom,smb1355-charger@1000 {
-		io-channels = <&pm660_rradc 2>,
-			<&pm660_rradc 12>;
-		io-channel-names = "charger_temp",
-			"charger_temp_max";
 		status = "okay";
 	};
 };

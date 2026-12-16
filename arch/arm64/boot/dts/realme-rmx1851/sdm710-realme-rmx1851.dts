@@ -1112,10 +1112,11 @@
 	/delete-node/ key_home;
 };
 
-/* PM660 pins: no NFC chip and no tasha codec is fitted. */
+/* PM660 pins: no NFC chip, no tasha codec and no SMB1355 charger is fitted. */
 &pm660_gpios {
 	/delete-node/ nfc_clk;
 	/delete-node/ tasha_mclk;
+	/delete-node/ smb_shutdown_default;
 };
 
 /* Remaining pin changes: camera, display, audio. */
