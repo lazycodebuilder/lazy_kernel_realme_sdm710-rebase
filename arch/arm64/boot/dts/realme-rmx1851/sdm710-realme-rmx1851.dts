@@ -1125,6 +1125,17 @@
 	/delete-node/ ter_i2s_data1;
 	/delete-node/ ter_i2s_sck_ws;
 	/delete-node/ wcd_usbc_analog_en1;
+	/* Display pin states with no consumer. */
+	/delete-node/ sde_1p8_en_gpio;
+	/delete-node/ sde_led_5v_en_active;
+	/delete-node/ sde_led_5v_en_suspend;
+	/delete-node/ sde_led_driver_en1_gpio;
+	/delete-node/ sde_led_driver_en2_gpio;
+	/delete-node/ sde_oena_gpio;
+	/delete-node/ sde_oenb_gpio;
+	/delete-node/ sde_sela_gpio;
+	/delete-node/ sde_selb_gpio;
+	/delete-node/ sde_switch_pwer_gpio;
 };
 
 /*
