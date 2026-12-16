@@ -719,6 +719,24 @@
  */
 #include "../qcom/sdm670-lpi.dtsi"
 
+/*
+ * LPI pin states with no consumer: the external codec reset and
+ * master clock and the quaternary MI2S pins. The internal codec
+ * pin states that the codec nodes use stay.
+ */
+&lpi_tlmm {
+	/delete-node/ lpi_cdc_reset_active;
+	/delete-node/ lpi_cdc_reset_sleep;
+	/delete-node/ lpi_mclk0_active;
+	/delete-node/ lpi_mclk0_sleep;
+	/delete-node/ quat_mi2s_sck_active;
+	/delete-node/ quat_mi2s_sck_sleep;
+	/delete-node/ quat_mi2s_ws_active;
+	/delete-node/ quat_mi2s_ws_sleep;
+	/delete-node/ quat_mi2s_d0_active;
+	/delete-node/ quat_mi2s_d0_sleep;
+};
+
 &int_codec {
 	qcom,audio-routing =
 		"RX_BIAS", "INT_MCLK0",
