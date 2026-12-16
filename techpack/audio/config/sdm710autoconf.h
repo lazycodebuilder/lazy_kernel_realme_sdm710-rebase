@@ -73,8 +73,5 @@
 //#endif
 #ifdef OPLUS_ARCH_EXTENDS
 /*xiang.fei@MULTIMEDIA.AudioDriver.Codec, 2018/10/29, Add for dbmdx*/
-#define CONFIG_SND_SOC_DBMDX 1
-#define CONFIG_SND_SOC_DBMDX_MODULE 1
-#define CONFIG_SND_SOC_DBMDX_SND_CAPTURE 1
-#define CONFIG_SND_SOC_DBMD4_SPI 1
+/* dbmdx defines left out on rmx1851, see sdm710auto.conf */
 #endif /* OPLUS_ARCH_EXTENDS */

@@ -200,7 +200,7 @@ ifeq ($(KERNEL_BUILD), 1)
         obj-y   += tfa98xx/
         obj-$(CONFIG_SND_SOC_TFA98XX_V6) += tfa98xx-v6/
         obj-y   += ak4376/
-        obj-y   += dbmdx/
+        obj-$(CONFIG_SND_SOC_DBMDX) += dbmdx/
 	obj-y	+= wcd934x/
 	obj-y	+= sdm660_cdc/
 	obj-y	+= msm_sdw/
