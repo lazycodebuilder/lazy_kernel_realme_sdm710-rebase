@@ -33,10 +33,6 @@
 #include "wcd-mbhc-adc.h"
 #include "wcd-mbhc-v2-api.h"
 
-//#ifdef OPLUS_ARCH_EXTENDS
-/* Jianfeng.Qiu@PSW.MM.AudioDriver.HeadsetDet, 2018/07/09, Add for headset detect */
-#include <soc/oplus/system/oppo_project.h>
-//#endif /* OPLUS_ARCH_EXTENDS */
 void wcd_mbhc_jack_report(struct wcd_mbhc *mbhc,
 			  struct snd_soc_jack *jack, int status, int mask)
 {
