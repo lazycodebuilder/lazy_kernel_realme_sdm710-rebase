@@ -1022,6 +1022,23 @@
 	/delete-node/ qcom,gdsc@0x110004;
 };
 
+/*
+ * Disabled power nodes: the NX30P6093 charger on the se10 I2C
+ * bus (the fitted gauge and VOOC parts stay), the PM660 PBS
+ * node and the fourth PM660L PWM channel.
+ */
+&qupv3_se10_i2c {
+	/delete-node/ nx30p6093@36;
+};
+
+&pm660_0 {
+	/delete-node/ qcom,pbs@7400;
+};
+
+&pm660l_3 {
+	/delete-node/ pwm@b400;
+};
+
 /* PM660L pins: camera DVDD, the old volume-key and home-key pins are unused. */
 &pm660l_gpios {
 	/delete-node/ camera_rear_dvdd_en;
