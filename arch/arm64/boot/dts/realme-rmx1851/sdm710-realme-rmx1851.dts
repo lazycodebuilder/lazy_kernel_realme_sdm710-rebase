@@ -190,11 +190,6 @@
 	/delete-property/ pinctrl-1;
 };
 
-/* No DisplayPort on this phone (micro-USB). */
-&sde_dp {
-	status = "disabled";
-};
-
 /* pm660_l18 rail, used by board devices. */
 &soc {
 
@@ -1037,6 +1032,32 @@
 
 &pm660l_3 {
 	/delete-node/ pwm@b400;
+};
+
+/*
+ * No DisplayPort and no external slim audio codec on this
+ * phone (micro-USB, internal codec): the disabled sde_dp node
+ * and its pin states, the QMP DP phy and the disabled slim
+ * audio controller go. The slim controller that carries the
+ * WCN3990 stays.
+ */
+&usb0 {
+	dwc3@a600000 {
+		usb-phy = <&qusb_phy0>, <&usb_nop_phy>;
+	};
+};
+
+&soc {
+	/delete-node/ slim@62dc0000;
+	/delete-node/ qcom,dp_display@0;
+	/delete-node/ ssphy@88e8000;
+};
+
+&tlmm {
+	/delete-node/ sde_dp_aux_active;
+	/delete-node/ sde_dp_aux_suspend;
+	/delete-node/ sde_dp_usbplug_cc_active;
+	/delete-node/ sde_dp_usbplug_cc_suspend;
 };
 
 /* PM660L pins: camera DVDD, the old volume-key and home-key pins are unused. */

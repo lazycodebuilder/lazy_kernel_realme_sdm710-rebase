@@ -245,18 +245,13 @@
 
 /*
  * USB is micro-USB, not USB-C: high-speed only through the QUSB
- * phy plus the nop phy, and the QMP DP phy is off. The se3 I2C
- * bus is off too: there is no NFC chip on it.
+ * phy plus the nop phy. The se3 I2C bus is off too: there is
+ * no NFC chip on it.
  */
 &usb0 {
 	dwc3@a600000 {
-		usb-phy = <&qusb_phy0>, <&usb_nop_phy>;
 		maximum-speed = "high-speed";
 	};
-};
-
-&usb_qmp_dp_phy {
-	status = "disabled";
 };
 
 &qupv3_se3_i2c {
@@ -270,8 +265,8 @@
  * and 22 displays; none of them is on this board and an overlay
  * cannot delete them, so only the supply nodes, this display,
  * writeback and the external-display node are written here, with
- * the stock values. DisplayPort is off (micro-USB), so it is not
- * in the MDP connectors either.
+ * the stock values. There is no DisplayPort (micro-USB), so it
+ * is not in the MDP connectors either.
  */
 #include "dsi-panel_oppo18621dsjm_hx83112a_1080_2340_video.dtsi"
 
@@ -356,34 +351,8 @@
 	};
 };
 
-&sde_dp {
-	qcom,dp-usbpd-detection = <&pm660_pdphy>;
-	qcom,ext-disp = <&ext_disp>;
-
-	pinctrl-names = "mdss_dp_active", "mdss_dp_sleep";
-	pinctrl-0 = <&sde_dp_aux_active &sde_dp_usbplug_cc_active>;
-	pinctrl-1 = <&sde_dp_aux_suspend &sde_dp_usbplug_cc_suspend>;
-	qcom,aux-en-gpio = <&tlmm 50 0>;
-	qcom,aux-sel-gpio = <&tlmm 40 0>;
-	qcom,usbplug-cc-gpio = <&tlmm 38 0>;
-};
-
 &mdss_mdp {
 	connectors = <&sde_rscc &sde_wb>;
-};
-
-&sde_dp {
-	status = "disabled";
-
-	pinctrl-0 = <&sde_dp_usbplug_cc_active>;
-	pinctrl-1 = <&sde_dp_usbplug_cc_suspend>;
-
-	qcom,usbplug-cc-gpio = <&tlmm 38 0>;
-	/* Stock writes /delete-node/ for these two properties, which
-	 * deletes nothing, so both properties stay. Kept as stock so
-	 * the overlay content does not change. */
-	/delete-node/ qcom,aux-en-gpio;
-	/delete-node/ qcom,aux-sel-gpio;
 };
 
 /* Camera sensors are in the base tree; see the top note. */
