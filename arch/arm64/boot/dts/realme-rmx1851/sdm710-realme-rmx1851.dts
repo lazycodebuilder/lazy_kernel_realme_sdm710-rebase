@@ -903,25 +903,6 @@
 			};
 		};
 	};
-	/* gpio95 is not part of the SE7 groups on this board. */
-	qupv3_se7_4uart_pins {
-		qupv3_se7_4uart_active {
-			mux {
-				pins = "gpio93", "gpio94", "gpio96";
-			};
-			config {
-				pins = "gpio93", "gpio94", "gpio96";
-			};
-		};
-		qupv3_se7_4uart_sleep {
-			mux {
-				pins = "gpio93", "gpio94", "gpio96";
-			};
-			config {
-				pins = "gpio93", "gpio94", "gpio96";
-			};
-		};
-	};
 	qupv3_se7_spi_pins {
 		qupv3_se7_spi_active {
 			mux {
@@ -1058,6 +1039,22 @@
 	/delete-node/ sde_dp_aux_suspend;
 	/delete-node/ sde_dp_usbplug_cc_active;
 	/delete-node/ sde_dp_usbplug_cc_suspend;
+};
+
+/*
+ * Disabled QUPv3 UART buses and their pin groups. The se6
+ * UART and the se12 console UART stay.
+ */
+&soc {
+	/delete-node/ qcom,qup_uart@0x89c000;
+	/delete-node/ qcom,qup_uart@0xa84000;
+	/delete-node/ qcom,qup_uart@0xa88000;
+};
+
+&tlmm {
+	/delete-node/ qupv3_se7_4uart_pins;
+	/delete-node/ qupv3_se9_2uart_pins;
+	/delete-node/ qupv3_se10_2uart_pins;
 };
 
 /* PM660L pins: camera DVDD, the old volume-key and home-key pins are unused. */
