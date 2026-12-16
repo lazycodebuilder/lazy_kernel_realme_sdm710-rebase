@@ -56,13 +56,18 @@
 
 /*
  * PMICs: charger, haptics, WLED/LCDB/OLEDB/LABIBB and the
- * thermal zones come from qcom unchanged, except the blocks
- * right after the include. pm660_charger, pm660_haptics and
- * pm660l_wled are labels defined inside that file, so these
- * overrides merge into those nodes at compile time and the two
- * /delete-property/ lines really remove the properties. The
- * PMIC fuel gauge node from that file is deleted right after
- * the include: the external bq27541 is the fitted gauge.
+ * xo thermal zones come from qcom. The realme overrides are
+ * not only right after the include: pm660_charger,
+ * pm660_haptics and pm660l_wled are overridden below and
+ * again further down (charger battery-data, WLED status and
+ * LED strings, and WLED/LCDB turned back on after the
+ * pm660a include), and both xo thermal zones are disabled
+ * further down. Those labels are defined inside that file,
+ * so the overrides merge into those nodes at compile time
+ * and the two /delete-property/ lines in the charger block
+ * really remove the properties. The PMIC fuel gauge node
+ * from that file is deleted right after the include: the
+ * external bq27541 is the fitted gauge.
  */
 #include "../qcom/sdm670-pmic-overlay.dtsi"
 
@@ -368,7 +373,7 @@
 
 /* Himax touch on SPI0, no-flash variant, irq gpio125, reset gpio99. */
 &qupv3_se0_spi {
-	/* Novatek device tree node */
+	/* Himax no-flash device tree node */
 	status = "okay";
 	#address-cells = <1>;
 	#size-cells = <0>;
@@ -619,7 +624,6 @@
 			"clock_active","clock_sleep",
 			"data_active","data_sleep",
 			"reset_active","reset_sleep";
-		//"vooc_mcu_id_default";
 		pinctrl-0 = <&charging_switch1_active>;
 		pinctrl-1 = <&charging_switch1_sleep >;
 		pinctrl-2 = <&charging_switch1_active>;

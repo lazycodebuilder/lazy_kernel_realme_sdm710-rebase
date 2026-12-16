@@ -35,7 +35,11 @@
 	oppo,prjversion = <1 18621>;
 };
 
-/* i2c2 is the bus the board devices hang off (touch, charger). */
+/*
+ * i2c2 is the se4 I2C bus (TFA98xx speaker amp and AK4376
+ * DAC). The touch controller is on SPI, and the gauge and
+ * VOOC parts are on the se10 I2C bus.
+ */
 &{/aliases} {
 	i2c2 = &qupv3_se4_i2c;
 	/delete-property/ ufshc1;
@@ -228,7 +232,7 @@
 	};
 };
 
-/* PM660: watchdog, extra ADC channels, no USB-PD, BCL zones off. */
+/* PM660: watchdog, extra ADC channels, no USB-PD. */
 
 &pm660_pon {
 	qcom,pmicwd;
@@ -311,15 +315,6 @@
 			parameter-number = <18>;
 			soft-mag-parameter = <1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0>; //e00 sign e01 sign...
 		};
-		/*
-		msensor@0 {
-			sensor-name = <0x01>;//AKM09918
-			sensor-direction = <2>;
-			sensor-index = <0>;
-			sensor-type = <2>;//OPPO_MAG
-			parameter-number = <18>;
-			soft-mag-parameter = <1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0>; //e00 sign e01 sign...
-		};*/
 		msensor@1 {
 			sensor-name = <0x02>;//MMC5603
 			sensor-direction = <0>;
