@@ -1153,6 +1153,15 @@
 	/delete-node/ smb_shutdown_default;
 };
 
+/*
+ * The PM660 clock divider has no consumer on this board. Disable
+ * it for now instead of deleting it, as its boot register state
+ * is not yet proven.
+ */
+&pm660_div_clk {
+	status = "disabled";
+};
+
 /* Remaining pin changes: camera, display, audio. */
 &tlmm {
 	/delete-node/ aqt_intr;
