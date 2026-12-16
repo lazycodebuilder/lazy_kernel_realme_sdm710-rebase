@@ -1211,6 +1211,8 @@
 	/delete-node/ wcd9xxx_intr;
 	/delete-node/ wcd_buck_vsel;
 	/delete-node/ wcd_usbc_analog_en2;
+	/* Pin state of the deleted NX30P6093 charger. */
+	/delete-node/ nx30p6093_intr_default;
 };
 
 /*
