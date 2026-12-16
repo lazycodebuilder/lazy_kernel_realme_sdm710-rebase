@@ -682,88 +682,6 @@
 			output-low;
 		};
 	};
-	cam_sensor_rgbl_active: cam_sensor_rgbl_active {
-		/* RESET */
-		mux {
-			pins = "gpio28";
-			function = "gpio";
-		};
-
-		config {
-			pins = "gpio28";
-			bias-disable; /* No PULL */
-			drive-strength = <2>; /* 2 MA */
-		};
-	};
-	cam_sensor_rgbl_suspend: cam_sensor_rgbl_suspend {
-		/* RESET */
-		mux {
-			pins = "gpio28";
-			function = "gpio";
-		};
-
-		config {
-			pins = "gpio28";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
-			output-low;
-		};
-	};
-	cam_sensor_6dof_active: cam_sensor_6dof_active {
-		/* RESET  */
-		mux {
-			pins = "gpio24";
-			function = "gpio";
-		};
-
-		config {
-			pins = "gpio24";
-			bias-disable; /* No PULL */
-			drive-strength = <2>; /* 2 MA */
-		};
-	};
-	cam_sensor_6dof_suspend: cam_sensor_6dof_suspend {
-		/* RESET */
-		mux {
-			pins = "gpio24";
-			function = "gpio";
-		};
-
-		config {
-			pins = "gpio24";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
-			output-low;
-		};
-	};
-	cam_sensor_eyet_active: cam_sensor_eyet_active {
-		/* RESET  */
-		mux {
-			pins = "gpio25";
-			function = "gpio";
-		};
-
-		config {
-			pins = "gpio25";
-			bias-disable; /* No PULL */
-			drive-strength = <2>; /* 2 MA */
-		};
-	};
-	cam_sensor_eyet_suspend: cam_sensor_eyet_suspend {
-		/* RESET */
-		mux {
-			pins = "gpio25";
-			function = "gpio";
-		};
-
-		config {
-			pins = "gpio25";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
-			output-low;
-		};
-	};
-
 	charger: charger {
 		charging_switch1_active: charging_switch1_active {
 			mux {
@@ -1088,10 +1006,6 @@
 		mux { pins = "gpio28"; };
 		config { pins = "gpio28"; };
 	};
-	cam_sensor_rear_vana {
-		mux { /delete-property/ pins; };
-		config { /delete-property/ pins; };
-	};
 	pmx_sde {
 		sde_dsi_active {
 			mux { pins = "gpio26", "gpio4"; };
@@ -1136,6 +1050,19 @@
 	/delete-node/ sde_sela_gpio;
 	/delete-node/ sde_selb_gpio;
 	/delete-node/ sde_switch_pwer_gpio;
+	/* Camera pin states for sensors that are not fitted. */
+	/delete-node/ cam_sensor_6dof_active;
+	/delete-node/ cam_sensor_6dof_suspend;
+	/delete-node/ cam_sensor_eyet_active;
+	/delete-node/ cam_sensor_eyet_suspend;
+	/delete-node/ cam_sensor_ir_led_off;
+	/delete-node/ cam_sensor_ir_led_on;
+	/delete-node/ cam_sensor_mclk3_active;
+	/delete-node/ cam_sensor_mclk3_suspend;
+	/delete-node/ cam_sensor_rear_vana;
+	/delete-node/ cam_sensor_rear_vio;
+	/delete-node/ cam_sensor_rgbl_active;
+	/delete-node/ cam_sensor_rgbl_suspend;
 };
 
 /*
