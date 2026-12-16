@@ -972,6 +972,35 @@
 	/delete-node/ sound-tasha;
 };
 
+/*
+ * Disabled coresight nodes for the WCSS and SSC subsystems, the
+ * disabled GPU coresight node and the KGSL IOMMU test device.
+ * funnel_gfx only fed the GPU coresight endpoints, so the
+ * funnel_in2 port that pointed at it goes with it.
+ */
+&soc {
+	/delete-node/ funnel@0x6943000;
+	/delete-node/ cti@69a4000;
+	/delete-node/ cti@69a5000;
+	/delete-node/ cti@69a6000;
+	/delete-node/ cti@6b10000;
+	/delete-node/ cti@6b11000;
+	/delete-node/ cti@6b1b000;
+	/delete-node/ cti@6b1e000;
+	/delete-node/ cti@6b1f000;
+	/delete-node/ kgsl_iommu_test_device;
+};
+
+&msm_gpu {
+	/delete-node/ qcom,gpu-coresights;
+};
+
+&funnel_in2 {
+	ports {
+		/delete-node/ port@5;
+	};
+};
+
 /* PM660L pins: camera DVDD, the old volume-key and home-key pins are unused. */
 &pm660l_gpios {
 	/delete-node/ camera_rear_dvdd_en;
