@@ -421,14 +421,10 @@
 	};
 };
 
-/* BCL low-vbat zones off (charging handled by oplus code). */
+/* BCL low-vbat zones deleted (charging handled by oplus code). */
 &thermal_zones {
-	vbat_low {
-		status = "disabled";
-	};
-	vbat_too_low {
-		status = "disabled";
-	};
+	/delete-node/ vbat_low;
+	/delete-node/ vbat_too_low;
 };
 
 /*
