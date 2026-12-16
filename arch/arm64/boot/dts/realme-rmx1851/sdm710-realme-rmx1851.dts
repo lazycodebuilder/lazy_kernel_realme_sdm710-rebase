@@ -1114,16 +1114,10 @@
 			};
 		};
 	};
-	wcd_usbc_analog_en1 {
-		wcd_usbc_ana_en1_active {
-			mux { pins = "gpio50"; };
-			config { pins = "gpio50"; };
-		};
-		wcd_usbc_ana_en1_idle {
-			mux { pins = "gpio50"; };
-			config { pins = "gpio50"; };
-		};
-	};
+	/delete-node/ ter_i2s_data0;
+	/delete-node/ ter_i2s_data1;
+	/delete-node/ ter_i2s_sck_ws;
+	/delete-node/ wcd_usbc_analog_en1;
 };
 
 /*
