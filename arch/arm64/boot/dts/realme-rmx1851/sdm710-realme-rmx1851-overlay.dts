@@ -55,14 +55,19 @@
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 
 /*
- * PMICs: charger, fuel gauge, haptics, WLED/LCDB/OLEDB/LABIBB and
- * the thermal zones come from qcom unchanged, except the blocks
- * right after the include. pm660_charger, pm660_fg, pm660_haptics
- * and pm660l_wled are labels defined inside that file, so these
+ * PMICs: charger, haptics, WLED/LCDB/OLEDB/LABIBB and the
+ * thermal zones come from qcom unchanged, except the blocks
+ * right after the include. pm660_charger, pm660_haptics and
+ * pm660l_wled are labels defined inside that file, so these
  * overrides merge into those nodes at compile time and the two
- * /delete-property/ lines really remove the properties.
+ * /delete-property/ lines really remove the properties. The
+ * PMIC fuel gauge node from that file is deleted right after
+ * the include: the external bq27541 is the fitted gauge.
  */
 #include "../qcom/sdm670-pmic-overlay.dtsi"
+
+/* The external bq27541 is the gauge, so the PMIC FG node goes. */
+/delete-node/ &pm660_fg;
 
 /*
  * Charging: VOOC fast charging with the external bq27541 gauge
@@ -219,15 +224,6 @@
 	pinctrl-6 = <&ccdetect_sleep>;
 	pinctrl-7 = <&chg_qupv3_se12_2uart_sleep>;
 	pinctrl-8 = <&chg_qupv3_se12_2uart_default>;
-};
-
-/*
- * Fuel gauge: the external bq27541 is the gauge, so the PMIC FG
- * node is off and forced to load its profile.
- */
-&pm660_fg {
-	qcom,fg-force-load-profile;
-	status = "disabled";
 };
 
 /* Vibrator: actuator type 1, 3.0 V, at least 35 ms per pulse. */
@@ -478,7 +474,7 @@
 
 /*
  * Battery profiles from qcom. The demo 6000 mAh profile stock
- * included is dropped: the fuel gauge node is disabled, there
+ * included is dropped: the fuel gauge node is deleted, there
  * is no qpnp-qg node, the fitted oplus charger driver does not
  * read battery-data, and the smb5 jeita work only reads
  * jeita-hard/soft-thresholds, which none of these profiles has.
@@ -489,10 +485,6 @@
 		#include "../qcom/fg-gen3-batterydata-itech-3000mah.dtsi"
 		#include "../qcom/fg-gen3-batterydata-ascent-3450mah.dtsi"
 	};
-};
-
-&pm660_fg {
-	qcom,battery-data = <&mtp_batterydata>;
 };
 
 &pm660_charger {
