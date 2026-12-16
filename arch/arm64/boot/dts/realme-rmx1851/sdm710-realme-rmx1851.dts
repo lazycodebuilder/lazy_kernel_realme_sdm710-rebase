@@ -39,6 +39,7 @@
 &{/aliases} {
 	i2c2 = &qupv3_se4_i2c;
 	/delete-property/ ufshc1;
+	/delete-property/ spi0;
 };
 
 /*
@@ -170,26 +171,15 @@
 	};
 };
 
-/* SE4 i2c is used on this board; its SPI pinmux is not. */
+/* SE4 i2c is used on this board. */
 &qupv3_se4_i2c {
 	status = "okay";
-};
-&qupv3_se4_spi {
-	/delete-property/ pinctrl-names;
-	/delete-property/ pinctrl-0;
-	/delete-property/ pinctrl-1;
 };
 &qupv3_se12_i2c {
 	/delete-property/ pinctrl-names;
 	/delete-property/ pinctrl-0;
 	/delete-property/ pinctrl-1;
 };
-&qupv3_se12_spi {
-	/delete-property/ pinctrl-names;
-	/delete-property/ pinctrl-0;
-	/delete-property/ pinctrl-1;
-};
-
 /* pm660_l18 rail, used by board devices. */
 &soc {
 
@@ -903,24 +893,6 @@
 			};
 		};
 	};
-	qupv3_se7_spi_pins {
-		qupv3_se7_spi_active {
-			mux {
-				pins = "gpio93", "gpio94", "gpio96";
-			};
-			config {
-				pins = "gpio93", "gpio94", "gpio96";
-			};
-		};
-		qupv3_se7_spi_sleep {
-			mux {
-				pins = "gpio93", "gpio94", "gpio96";
-			};
-			config {
-				pins = "gpio93", "gpio94", "gpio96";
-			};
-		};
-	};
 	/delete-node/ nfc;
 	/delete-node/ key_cam_snapshot;
 	/delete-node/ key_cam_focus;
@@ -1055,6 +1027,47 @@
 	/delete-node/ qupv3_se7_4uart_pins;
 	/delete-node/ qupv3_se9_2uart_pins;
 	/delete-node/ qupv3_se10_2uart_pins;
+};
+
+/*
+ * Disabled QUPv3 SPI buses and their pin groups, and the
+ * spi0 alias that pointed at the disabled se8 bus. The se0
+ * SPI bus that carries the touch controller stays; it has
+ * no alias and its bus number is assigned dynamically.
+ */
+&soc {
+	/delete-node/ spi@884000;
+	/delete-node/ spi@888000;
+	/delete-node/ spi@88c000;
+	/delete-node/ spi@890000;
+	/delete-node/ spi@894000;
+	/delete-node/ spi@898000;
+	/delete-node/ spi@89c000;
+	/delete-node/ spi@a80000;
+	/delete-node/ spi@a84000;
+	/delete-node/ spi@a88000;
+	/delete-node/ spi@a8c000;
+	/delete-node/ spi@a90000;
+	/delete-node/ spi@a94000;
+	/delete-node/ spi@a98000;
+	/delete-node/ spi@a9c000;
+};
+
+&tlmm {
+	/delete-node/ qupv3_se1_spi_pins;
+	/delete-node/ qupv3_se2_spi_pins;
+	/delete-node/ qupv3_se3_spi_pins;
+	/delete-node/ qupv3_se5_spi_pins;
+	/delete-node/ qupv3_se6_spi_pins;
+	/delete-node/ qupv3_se7_spi_pins;
+	/delete-node/ qupv3_se8_spi_pins;
+	/delete-node/ qupv3_se9_spi_pins;
+	/delete-node/ qupv3_se10_spi_pins;
+	/delete-node/ qupv3_se11_spi_pins;
+	/delete-node/ qupv3_se12_spi_pins;
+	/delete-node/ qupv3_se13_spi_pins;
+	/delete-node/ qupv3_se14_spi_pins;
+	/delete-node/ qupv3_se15_spi_pins;
 };
 
 /* PM660L pins: camera DVDD, the old volume-key and home-key pins are unused. */
