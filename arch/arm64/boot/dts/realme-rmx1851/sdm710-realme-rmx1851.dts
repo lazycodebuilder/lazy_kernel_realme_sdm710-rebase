@@ -1063,6 +1063,20 @@
 	/delete-node/ cam_sensor_rear_vio;
 	/delete-node/ cam_sensor_rgbl_active;
 	/delete-node/ cam_sensor_rgbl_suspend;
+	/* Audio pin states of the external codec cluster that is not fitted. */
+	/delete-node/ micbias_supply_en_pins;
+	/delete-node/ cdc_reset_ctrl;
+	/delete-node/ gpio_jack_det_line_in;
+	/delete-node/ gpio_jack_det_line_out;
+	/delete-node/ sdw_clk_pin;
+	/delete-node/ sdw_data_pin;
+	/delete-node/ spkr_1_sd_n;
+	/delete-node/ spkr_2_sd_n;
+	/delete-node/ tasha_spkr_1_sd_n;
+	/delete-node/ tasha_spkr_2_sd_n;
+	/delete-node/ wcd9xxx_intr;
+	/delete-node/ wcd_buck_vsel;
+	/delete-node/ wcd_usbc_analog_en2;
 };
 
 /*
