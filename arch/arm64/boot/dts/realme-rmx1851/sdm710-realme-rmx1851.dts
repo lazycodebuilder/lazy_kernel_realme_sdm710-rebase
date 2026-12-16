@@ -1149,12 +1149,12 @@
 };
 
 /*
- * The PM660 clock divider has no consumer on this board. Disable
- * it for now instead of deleting it, as its boot register state
- * is not yet proven.
+ * The PM660 clock divider has no consumer on this board. It was
+ * first disabled and tested on the phone with no clock error and
+ * working sound, so delete the node now.
  */
-&pm660_div_clk {
-	status = "disabled";
+&pm660_0 {
+	/delete-node/ qcom,clkdiv@5b00;
 };
 
 /* Remaining pin changes: camera, display, audio. */
