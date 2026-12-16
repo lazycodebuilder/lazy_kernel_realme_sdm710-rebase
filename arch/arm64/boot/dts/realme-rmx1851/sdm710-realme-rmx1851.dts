@@ -1113,6 +1113,23 @@
 	/delete-node/ qcom,mdss_dsi_pll@ae96a00;
 };
 
+/*
+ * RPMH regulator rails with no consumer on this board. The
+ * rails the board devices use, pm660_l18 among them, stay.
+ */
+&soc {
+	/delete-node/ rpmh-regulator-ldoa2;
+	/delete-node/ rpmh-regulator-ldoa3;
+	/delete-node/ rpmh-regulator-ldoa7;
+	/delete-node/ rpmh-regulator-ldoa12;
+	/delete-node/ rpmh-regulator-ldoa15;
+	/delete-node/ rpmh-regulator-ldoa16;
+	/delete-node/ rpmh-regulator-ldoa17;
+	/delete-node/ rpmh-regulator-ldob3;
+	/delete-node/ rpmh-regulator-ldob6;
+	/delete-node/ rpmh-regulator-ldob8;
+};
+
 /* PM660L pins: camera DVDD, the old volume-key and home-key pins are unused. */
 &pm660l_gpios {
 	/delete-node/ camera_rear_dvdd_en;
