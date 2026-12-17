@@ -183,8 +183,9 @@ static int fp_gpio_parse_parent_dts(struct fp_data *fp_data)
             dev_info(fp_data->dev, "fp_gpio_current_node: %s\n", fp_gpio_current_node);
             fp_data->gpio_index[fp_id_index] = of_get_named_gpio(np, fp_gpio_current_node, 0);
             if (fp_data->gpio_index[fp_id_index] < 0) {
-                dev_err(fp_data->dev, "the param %s is not found !\n", fp_gpio_current_node);
-                ret = -FP_ERROR_GENERAL;
+                ret = fp_data->gpio_index[fp_id_index];
+                if (ret != -EPROBE_DEFER)
+                    dev_err(fp_data->dev, "the param %s is not found !\n", fp_gpio_current_node);
                 goto exit;
             }
             fp_data->fp_id[fp_id_index] = gpio_get_value(fp_data->gpio_index[fp_id_index]);
@@ -492,7 +493,9 @@ exit:
         remove_proc_entry(fp_id_name, NULL);
     }
 
-    dev_err(dev, "fp_data probe failed ret = %d\n", ret);
+    if (ret != -EPROBE_DEFER)
+        dev_err(dev, "fp_data probe failed ret = %d\n", ret);
+    fp_data_ptr = NULL;
     if (fp_data) {
         devm_kfree(dev, fp_data);
     }
