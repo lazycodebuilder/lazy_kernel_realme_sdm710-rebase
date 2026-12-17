@@ -1011,6 +1011,8 @@ static int register_smp2p(char *node_name, struct gpio_info *gpio_info_ptr)
 		cnt = of_gpio_count(node);
 		if (cnt && gpio_info_ptr) {
 			id = of_get_gpio(node, 0);
+			if (id < 0)
+				return id;
 			gpio_info_ptr->gpio_base_id = id;
 			gpio_info_ptr->irq_base_id = gpio_to_irq(id);
 			return 0;
@@ -1168,7 +1170,11 @@ static void __exit rdbg_exit(void)
 	kfree(rdbgdevice->rdbg_data);
 }
 
+#ifdef MODULE
 module_init(rdbg_init);
+#else
+late_initcall(rdbg_init);
+#endif
 module_exit(rdbg_exit);
 
 MODULE_DESCRIPTION("rdbg module");
