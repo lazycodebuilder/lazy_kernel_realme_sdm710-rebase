@@ -47,7 +47,6 @@
 
 #include "ak4376.h"
 
-
 #define AK4376_DRV_NAME "ak4376_codec"
 //#define AK4376_DEBUG				//used at debug mode
 //#define CONFIG_DEBUG_FS_CODEC		//used at debug mode
@@ -92,14 +91,6 @@ struct ak4376_priv {
 	struct regulator *ak4376_avdd;
 	#endif /* OPLUS_ARCH_EXTENDS */
 
-	#ifdef OPLUS_ARCH_EXTENDS
-	/* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/08/03, Add for usb type-c audio */
-	#ifdef USB_SWITCH_MAX20328
-	bool pdn_pending;
-	bool amp_pending;
-	struct mutex pdn_lock;
-	#endif
-	#endif /* OPLUS_ARCH_EXTENDS */
 };
 
 static const struct reg_default ak4376a_patch[] = {
@@ -165,13 +156,6 @@ static const struct reg_default ak4376_reg[] = {
 static unsigned int ak4376_reg_read(struct snd_soc_codec *codec, unsigned int reg);
 static bool ak4376_readable(struct device *dev, unsigned int reg);
 
-#ifdef OPLUS_ARCH_EXTENDS
-/* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/07/16, Add for usb type-c audio */
-#ifdef USB_SWITCH_MAX20328
-static struct snd_soc_codec *ak4376_codec_info;
-#endif
-#endif /* OPLUS_ARCH_EXTENDS */
-
 static int ak4376_update_register(struct snd_soc_codec *codec)
 {
 	struct ak4376_priv *ak4376 = snd_soc_codec_get_drvdata(codec);
@@ -202,12 +186,6 @@ static int ak4376_pdn_control(struct snd_soc_codec *codec, int pdn)
 	pr_info("%s pdn=%d\n", __func__, pdn);
 
 	if ((ak4376->pdn1 == 0) && (pdn == 1)) {
-		#ifdef OPLUS_ARCH_EXTENDS
-		/* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/08/03, Add for usb type-c audio */
-		#ifdef USB_SWITCH_MAX20328
-		mutex_lock(&ak4376->pdn_lock);
-		#endif
-		#endif /* OPLUS_ARCH_EXTENDS */
 
 		ret = gpio_direction_output(ak4376->priv_pdn_en, 1);
 		pr_info("%s: Turn on priv_pdn_en, ret=%d \n", __func__, ret);
@@ -218,19 +196,7 @@ static int ak4376_pdn_control(struct snd_soc_codec *codec, int pdn)
 		regcache_sync(ak4376->regmap);
 		ak4376_update_register(codec);
 
-		#ifdef OPLUS_ARCH_EXTENDS
-		/* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/08/03, Add for usb type-c audio */
-		#ifdef USB_SWITCH_MAX20328
-		mutex_unlock(&ak4376->pdn_lock);
-		#endif
-		#endif /* OPLUS_ARCH_EXTENDS */
 	} else if ((ak4376->pdn1 == 1) && (pdn == 0)) {
-		#ifdef OPLUS_ARCH_EXTENDS
-		/* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/08/03, Add for usb type-c audio */
-		#ifdef USB_SWITCH_MAX20328
-		mutex_lock(&ak4376->pdn_lock);
-		#endif
-		#endif /* OPLUS_ARCH_EXTENDS */
 
 		i2c_lock_adapter(ak4376->i2c->adapter);
 		ret = gpio_direction_output(ak4376->priv_pdn_en, 0);
@@ -243,53 +209,10 @@ static int ak4376_pdn_control(struct snd_soc_codec *codec, int pdn)
 		regcache_mark_dirty(ak4376->regmap);
 		pr_info("%s unlock adapter\n", __func__);
 
-		#ifdef OPLUS_ARCH_EXTENDS
-		/* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/08/03, Add for usb type-c audio */
-		#ifdef USB_SWITCH_MAX20328
-		mutex_unlock(&ak4376->pdn_lock);
-		#endif
-		#endif /* OPLUS_ARCH_EXTENDS */
 	}
 
 	return 0;
 }
-
-#ifdef OPLUS_ARCH_EXTENDS
-/* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/08/03, Add for usb type-c audio */
-#ifdef USB_SWITCH_MAX20328
-static int ak4376_pdn_control_non_blocked(struct snd_soc_codec *codec, int pdn)
-{
-	struct ak4376_priv *ak4376 = snd_soc_codec_get_drvdata(codec);
-	int ret = 0;
-
-	pr_info("%s pdn=%d\n", __func__, pdn);
-
-	if ((ak4376->pdn1 == 0) && (pdn == 1)) {
-		ret = gpio_direction_output(ak4376->priv_pdn_en, 1);
-		pr_info("%s Turn on priv_pdn_en, ret=%d \n", __FUNCTION__, ret);
-		ak4376->pdn1 = 1;
-		ak4376->pdn2 = 1;
-		udelay(800);
-
-		regcache_sync(ak4376->regmap);
-		ak4376_update_register(codec);
-	} else if ((ak4376->pdn1 == 1) && (pdn == 0)) {
-		i2c_lock_adapter(ak4376->i2c->adapter);
-		ret = gpio_direction_output(ak4376->priv_pdn_en, 0);
-		pr_info("%s Turn off priv_pdn_en, ret=%d\n", __FUNCTION__, ret);
-		ak4376->pdn1 = 0;
-		ak4376->pdn2 = 0;
-		udelay(1);
-
-		i2c_unlock_adapter(ak4376->i2c->adapter);
-		regcache_mark_dirty(ak4376->regmap);
-		pr_info("%s unlock adapter\n", __FUNCTION__);
-	}
-
-	return 0;
-}
-#endif
-#endif /* OPLUS_ARCH_EXTENDS */
 
 #ifdef CONFIG_DEBUG_FS_CODEC
 static struct mutex io_lock;
@@ -893,94 +816,6 @@ static const struct snd_kcontrol_new ak4376_hpr_mixer_controls[] = {
 	SOC_DAPM_SINGLE("RDACR", AK4376_07_DAC_MONO_MIXING, 5, 1, 0),
 };
 
-#ifdef OPLUS_ARCH_EXTENDS
-/* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/07/16, Add for usb type-c audio */
-#ifdef USB_SWITCH_MAX20328
-/* HP-AMP */
-static int ak4376_HPAmpL_event2(struct snd_soc_codec *codec, int event)
-{
-	struct ak4376_priv *ak4376 = snd_soc_codec_get_drvdata(codec);
-
-	pr_info("%s event = %d\n", __func__, event);
-	switch (event) {
-	case SND_SOC_DAPM_PRE_PMU: /* before widget power up */
-		//snd_soc_update_bits(codec, AK4376_04_OUTPUT_MODE_SETTING, 0x01, 0x00);
-		mdelay(6); //wait 6ms
-		break;
-	case SND_SOC_DAPM_POST_PMU: /* after widget power up */
-		break;
-	case SND_SOC_DAPM_PRE_PMD: /* before widget power down */
-		mutex_lock(&ak4376->pdn_lock);
-		//snd_soc_update_bits(codec, AK4376_04_OUTPUT_MODE_SETTING, 0x01, 0x01);
-		mdelay(6); //wait 6ms
-		mutex_unlock(&ak4376->pdn_lock);
-		break;
-	case SND_SOC_DAPM_POST_PMD: /* after widget power down */
-		break;
-	}
-
-	return 0;
-}
-
-static int ak4376_HPAmpL_event(struct snd_soc_dapm_widget *w,
-		struct snd_kcontrol *kcontrol, int event) //CONFIG_LINF
-{
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4,4,0)
-	struct snd_soc_codec *codec = w->codec;
-#else
-	struct snd_soc_codec *codec = snd_soc_dapm_to_codec(w->dapm);
-#endif
-
-	akdbgprt("\t[AK4376] %s(%d)\n",__FUNCTION__,__LINE__);
-
-	ak4376_HPAmpL_event2(codec, event);
-
-	return 0;
-}
-
-static int ak4376_HPAmpR_event2(struct snd_soc_codec *codec, int event)
-{
-	struct ak4376_priv *ak4376 = snd_soc_codec_get_drvdata(codec);
-
-	pr_info("%s event = %d\n", __func__, event);
-	switch (event) {
-	case SND_SOC_DAPM_PRE_PMU: /* before widget power up */
-		//snd_soc_update_bits(codec, AK4376_04_OUTPUT_MODE_SETTING, 0x02, 0x00);
-		mdelay(6); //wait 6ms
-		break;
-	case SND_SOC_DAPM_POST_PMU: /* after widget power up */
-		break;
-	case SND_SOC_DAPM_PRE_PMD: /* before widget power down */
-		mutex_lock(&ak4376->pdn_lock);
-		//snd_soc_update_bits(codec, AK4376_04_OUTPUT_MODE_SETTING, 0x02, 0x02);
-		mdelay(6); //wait 6ms
-		mutex_unlock(&ak4376->pdn_lock);
-		break;
-	case SND_SOC_DAPM_POST_PMD: /* after widget power down */
-		break;
-	}
-
-	return 0;
-}
-
-static int ak4376_HPAmpR_event(struct snd_soc_dapm_widget *w,
-		struct snd_kcontrol *kcontrol, int event) //CONFIG_LINF
-{
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4,4,0)
-	struct snd_soc_codec *codec = w->codec;
-#else
-	struct snd_soc_codec *codec = snd_soc_dapm_to_codec(w->dapm);
-#endif
-
-	akdbgprt("\t[AK4376] %s(%d)\n",__FUNCTION__,__LINE__);
-
-	ak4376_HPAmpR_event2(codec, event);
-
-	return 0;
-}
-#endif /* USB_SWITCH_MAX20328 */
-#endif /* OPLUS_ARCH_EXTENDS */
-
 /* ak4376 dapm widgets */
 static const struct snd_soc_dapm_widget ak4376_dapm_widgets[] = {
 	// DAC
@@ -999,96 +834,14 @@ static const struct snd_soc_dapm_widget ak4376_dapm_widgets[] = {
 	SND_SOC_DAPM_OUTPUT("AK4376 HPL"),
 	SND_SOC_DAPM_OUTPUT("AK4376 HPR"),
 
-#ifdef OPLUS_ARCH_EXTENDS
 /* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/07/16, Add for usb type-c audio */
-#ifdef USB_SWITCH_MAX20328
-	SND_SOC_DAPM_MIXER_E("AK4376 HPR Mixer", AK4376_03_POWER_MANAGEMENT4, 1, 0,
-			&ak4376_hpr_mixer_controls[0], ARRAY_SIZE(ak4376_hpr_mixer_controls),
-			ak4376_HPAmpR_event, (SND_SOC_DAPM_POST_PMU |SND_SOC_DAPM_PRE_PMD
-                            |SND_SOC_DAPM_PRE_PMU |SND_SOC_DAPM_POST_PMD)),
-
-	SND_SOC_DAPM_MIXER_E("AK4376 HPL Mixer", AK4376_03_POWER_MANAGEMENT4, 0, 0,
-			&ak4376_hpl_mixer_controls[0], ARRAY_SIZE(ak4376_hpl_mixer_controls),
-			ak4376_HPAmpL_event, (SND_SOC_DAPM_POST_PMU |SND_SOC_DAPM_PRE_PMD
-                            |SND_SOC_DAPM_PRE_PMU |SND_SOC_DAPM_POST_PMD)),
-#else /* USB_SWITCH_MAX20328 */
 	SND_SOC_DAPM_MIXER("AK4376 HPR Mixer", AK4376_03_POWER_MANAGEMENT4, 1, 0,
 			&ak4376_hpr_mixer_controls[0], ARRAY_SIZE(ak4376_hpr_mixer_controls)),
 
 	SND_SOC_DAPM_MIXER("AK4376 HPL Mixer", AK4376_03_POWER_MANAGEMENT4, 0, 0,
 			&ak4376_hpl_mixer_controls[0], ARRAY_SIZE(ak4376_hpl_mixer_controls)),
-#endif /* USB_SWITCH_MAX20328 */
 
-#else /* OPLUS_ARCH_EXTENDS */
-	SND_SOC_DAPM_MIXER("AK4376 HPR Mixer", AK4376_03_POWER_MANAGEMENT4, 1, 0,
-			&ak4376_hpr_mixer_controls[0], ARRAY_SIZE(ak4376_hpr_mixer_controls)),
-
-	SND_SOC_DAPM_MIXER("AK4376 HPL Mixer", AK4376_03_POWER_MANAGEMENT4, 0, 0,
-			&ak4376_hpl_mixer_controls[0], ARRAY_SIZE(ak4376_hpl_mixer_controls)),
-#endif /* OPLUS_ARCH_EXTENDS */
 };
-
-#ifdef OPLUS_ARCH_EXTENDS
-/* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/07/16, Add for usb type-c audio */
-#ifdef USB_SWITCH_MAX20328
-int ak4376_HPLR_HZ(bool HPLR_HZ)
-{
-	int ret;
-	struct ak4376_priv *ak4376 = snd_soc_codec_get_drvdata(ak4376_codec_info);
-	pr_info("%s: HPLR_HZ:%s\n", __func__, (HPLR_HZ) ? "ENABLE" : "DISABLE");
-
-	if (HPLR_HZ) {
-		//enable AK4376 PDN
-		mutex_lock(&ak4376->pdn_lock);
-		if (!ak4376->pdn1) {
-			pr_info("%s: pdn is off, turn it on\n", __func__);
-			ak4376_pdn_control_non_blocked(ak4376_codec_info, 1);
-			ak4376->pdn_pending = true;
-			msleep(30);
-		} else {
-			ak4376->pdn_pending = false;
-		}
-
-		//turn off amp
-		ret = ak4376_reg_read(ak4376_codec_info, AK4376_03_POWER_MANAGEMENT4);
-		if (ret & 0x3) {
-			pr_info("%s: amp still on, turn it off\n", __func__);
-			ak4376->amp_pending = true;
-			snd_soc_update_bits(ak4376_codec_info, AK4376_03_POWER_MANAGEMENT4, 0x03, 0x00);
-			msleep(30);
-		} else {
-			ak4376->amp_pending = false;
-		}
-
-		//setup pull-down resistor
-		snd_soc_update_bits(ak4376_codec_info, AK4376_04_OUTPUT_MODE_SETTING, 0x03, 0x03);
-		msleep(20);
-	} else {
-		//setup pull-down resistor
-		snd_soc_update_bits(ak4376_codec_info, AK4376_04_OUTPUT_MODE_SETTING, 0x03, 0x00);
-		msleep(20);
-		if (ak4376->amp_pending) {
-			pr_info("%s: recover amp\n", __func__);
-			ak4376->amp_pending = false;
-			snd_soc_update_bits(ak4376_codec_info, AK4376_03_POWER_MANAGEMENT4, 0x03, 0x03);
-			msleep(30);
-		}
-
-		//release PDN
-		if (ak4376->pdn_pending) {
-			pr_info("%s: recover pdn\n", __func__);
-			ak4376->pdn_pending = false;
-			ak4376_pdn_control_non_blocked(ak4376_codec_info, 0);
-		}
-
-		mutex_unlock(&ak4376->pdn_lock);
-	}
-
-	return 0;
-}
-EXPORT_SYMBOL(ak4376_HPLR_HZ);
-#endif
-#endif /* OPLUS_ARCH_EXTENDS */
 
 static const struct snd_soc_dapm_route ak4376_intercon[] =
 {
@@ -1632,7 +1385,6 @@ static int ak4376_trigger(struct snd_pcm_substream *substream, int cmd, struct s
 	return ret;
 }
 
-
 static int ak4376_set_bias_level(struct snd_soc_codec *codec,
 		enum snd_soc_bias_level level)
 {
@@ -1715,7 +1467,6 @@ static int ak4376_set_dai_mute(struct snd_soc_dai *dai, int mute)
 				SNDRV_PCM_RATE_192000)
 
 #define AK4376_FORMATS		(SNDRV_PCM_FMTBIT_S16_LE | SNDRV_PCM_FMTBIT_S24_LE | SNDRV_PCM_FMTBIT_S32_LE)
-
 
 static struct snd_soc_dai_ops ak4376_dai_ops = {
 	.hw_params = ak4376_hw_params,
@@ -1863,16 +1614,6 @@ static int ak4376_probe(struct snd_soc_codec *codec)
 	mutex_init(&io_lock);
 	ak4376_codec = codec;
 	#endif
-
-#ifdef OPLUS_ARCH_EXTENDS
-/* Huiqun.Han@PSW.MM.AudioDriver.Machine, 2018/07/16, Add for usb type-c audio */
-#ifdef USB_SWITCH_MAX20328
-	ak4376_codec_info = codec;
-	ak4376->pdn_pending = false;
-	ak4376->amp_pending = false;
-	mutex_init(&ak4376->pdn_lock);
-#endif
-#endif /* OPLUS_ARCH_EXTENDS */
 
 	ak4376_init_reg(codec);
 
