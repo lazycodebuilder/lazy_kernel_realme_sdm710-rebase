@@ -7002,13 +7002,9 @@ static void tp_resume(struct device *dev)
 
     //free irq at first
     if(!ts->irq_trigger_hdl_support) {
-        if (ts->int_mode == UNBANNABLE) {
-            mutex_lock(&ts->mutex);
-        }
+        mutex_lock(&ts->mutex);
         free_irq(ts->irq, ts);
-        if (ts->int_mode == UNBANNABLE) {
-            mutex_unlock(&ts->mutex);
-        }
+        mutex_unlock(&ts->mutex);
     }
 
     if (ts->ts_ops->reinit_device) {

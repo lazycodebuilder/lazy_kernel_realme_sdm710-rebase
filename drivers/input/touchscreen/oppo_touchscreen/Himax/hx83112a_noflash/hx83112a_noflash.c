@@ -7592,7 +7592,6 @@ static fw_update_state hx83112a_nf_fw_update(void *chip_data, const struct firmw
     hx83112a_nf_sense_on(0x00);
     msleep (10);
 
-    enable_irq(chip_info->hx_irq);
     //   hx83112a_nf_reset(chip_info);
     //   msleep(200);
 
