@@ -434,10 +434,6 @@ static void dp_display_send_hpd_event(struct dp_display_private *dp)
 			envp);
 }
 
-#ifdef VENDOR_EDIT
-extern bool oppo_dp_sub_switch_ready(void);
-extern int oppo_dp_sub_switch_status_update(void);
-#endif /* VENDOR_EDIT */
 static void dp_display_post_open(struct dp_display *dp_display)
 {
 	struct drm_connector *connector;
@@ -468,10 +464,6 @@ static void dp_display_post_open(struct dp_display *dp_display)
 		return;
 	}
 
-	if (!oppo_dp_sub_switch_ready()) {
-		pr_err("sub_switch not ready\n");
-		return;
-	}
 #endif /* VENDOR_EDIT */
 
 	if (dp->usbpd->hpd_high)
@@ -518,13 +510,6 @@ static int dp_display_process_hpd_high(struct dp_display_private *dp)
 {
 	int rc = 0;
 	struct edid *edid;
-
-#ifdef VENDOR_EDIT
-	if (oppo_dp_sub_switch_status_update() < 0) {
-		pr_err("failed to update dp sub_switch status\n");
-		return -EINVAL;
-	}
-#endif /* VENDOR_EDIT */
 
 	dp->aux->init(dp->aux, dp->parser->aux_cfg);
 
