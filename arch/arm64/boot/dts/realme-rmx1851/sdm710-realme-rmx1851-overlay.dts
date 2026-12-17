@@ -231,11 +231,10 @@
 	pinctrl-8 = <&chg_qupv3_se12_2uart_default>;
 };
 
-/* Vibrator: actuator type 1, 3.0 V, at least 35 ms per pulse. */
+/* Vibrator: actuator type 1, 3.0 V. */
 &pm660_haptics {
 	qcom,actuator-type = <1>;
 	qcom,vmax-mv = <3000>;
-	qcom,vib-timemin-ms = <35>;
 };
 
 /* Backlight: 20 mA full scale and CABC on for this panel. */
