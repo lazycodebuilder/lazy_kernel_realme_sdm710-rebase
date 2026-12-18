@@ -183,10 +183,9 @@ static int fp_gpio_parse_parent_dts(struct fp_data *fp_data)
             dev_info(fp_data->dev, "fp_gpio_current_node: %s\n", fp_gpio_current_node);
             fp_data->gpio_index[fp_id_index] = of_get_named_gpio(np, fp_gpio_current_node, 0);
             if (fp_data->gpio_index[fp_id_index] < 0) {
-                ret = fp_data->gpio_index[fp_id_index];
-                if (ret != -EPROBE_DEFER)
-                    dev_err(fp_data->dev, "the param %s is not found !\n", fp_gpio_current_node);
-                goto exit;
+                dev_info(fp_data->dev, "id gpio not ready, fp_id 0\n");
+                fp_data->fp_id[fp_id_index] = 0;
+                continue;
             }
             fp_data->fp_id[fp_id_index] = gpio_get_value(fp_data->gpio_index[fp_id_index]);
             dev_info(fp_data->dev, "gpio_index: %d,fp_id: %d\n", fp_data->gpio_index[fp_id_index], fp_data->fp_id[fp_id_index]);
