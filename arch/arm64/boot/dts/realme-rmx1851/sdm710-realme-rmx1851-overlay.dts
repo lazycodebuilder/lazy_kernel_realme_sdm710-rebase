@@ -55,21 +55,42 @@
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 
 /*
- * PMICs: charger, haptics, WLED/LCDB/OLEDB/LABIBB and the
- * xo thermal zones come from qcom. The realme overrides are
+ * PMICs: charger, haptics and WLED/LCDB/OLEDB/LABIBB come
+ * from qcom. The realme overrides are
  * not only right after the include: pm660_charger,
  * pm660_haptics and pm660l_wled are overridden below and
  * again further down (charger battery-data, WLED status and
  * LED strings, and WLED/LCDB turned back on after the
- * pm660a include), and both xo thermal zones are disabled
- * further down. Those labels are defined inside that file,
+ * pm660a include). The xo thermal zone shells from that file
+ * are dropped into a dummy sink right below. Those labels are
+ * defined inside that file,
  * so the overrides merge into those nodes at compile time
  * and the two /delete-property/ lines in the charger block
  * really remove the properties. The PMIC fuel gauge node
  * from that file is deleted right after the include: the
  * external bq27541 is the fitted gauge.
  */
+/*
+ * Dummy sink for the xo thermal zones. The board file deletes
+ * both zones from the base tree, but the pmic overlay below adds
+ * their trips and cooling-maps back as disabled shells, and a
+ * plugin overlay cannot delete a base-tree label. Redirecting
+ * the thermal_zones label to a dummy node defined here makes
+ * those additions land in the dummy at compile time, where
+ * /delete-node/ works because the label is local to this file.
+ * The pmic overlay has no other thermal_zones block, so no
+ * real zone is caught by the redirect.
+ */
+/ {
+	xo_therm_sink: xo-therm-sink {
+	};
+};
+
+#define thermal_zones xo_therm_sink
 #include "../qcom/sdm670-pmic-overlay.dtsi"
+#undef thermal_zones
+
+/delete-node/ &xo_therm_sink;
 
 /* The external bq27541 is the gauge, so the PMIC FG node goes. */
 /delete-node/ &pm660_fg;
@@ -583,14 +604,6 @@
 	#cooling-cells = <2>;
 };
 
-&thermal_zones {
-	xo-therm-step {
-		status = "disabled";
-	};
-	xo-therm-605-step {
-		status = "disabled";
-	};
-};
 /* bq27541 gauge and STM8S VOOC MCU on the se10 I2C bus. */
 &qupv3_se10_i2c {
 	status = "okay";
