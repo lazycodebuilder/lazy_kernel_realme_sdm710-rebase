@@ -258,7 +258,7 @@ static int pil_do_minidump(struct pil_desc *desc, void *ramdump_dev)
 	return ret;
 }
 
-#ifdef CONFIG_OPLUS_FEATURE_MM_FEEDBACK
+#ifdef OPLUS_FEATURE_SSR
 #define CAUSENAME_SIZE 128
 unsigned int BKDRHash(char* str, unsigned int len)
 {
@@ -276,7 +276,7 @@ unsigned int BKDRHash(char* str, unsigned int len)
 
 	return hash;
 }
-#endif /*CONFIG_OPLUS_FEATURE_MM_FEEDBACK*/
+#endif /*OPLUS_FEATURE_SSR*/
 
 #ifdef OPLUS_FEATURE_SSR
 void __adsp_send_uevent(struct device *dev, char *reason)
@@ -324,11 +324,11 @@ int pil_do_ramdump(struct pil_desc *desc,
 	int count = 0, ret;
 	u32 encryption_status = 0;
 
-#ifdef CONFIG_OPLUS_FEATURE_MM_FEEDBACK
+#ifdef OPLUS_FEATURE_SSR
 		unsigned char payload[100] = "";
 		unsigned int hashid;
 		char strHashSource[CAUSENAME_SIZE];
-#endif /*CONFIG_OPLUS_FEATURE_MM_FEEDBACK*/
+#endif /*OPLUS_FEATURE_SSR*/
 
 	#ifdef OPLUS_FEATURE_MODEM_MINIDUMP
 	//Add for customized subsystem ramdump to skip generate dump cause by SAU
