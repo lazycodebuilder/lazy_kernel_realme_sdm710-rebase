@@ -238,6 +238,18 @@
 	qcom,pmicwd;
 };
 
+/*
+ * Warm reset on every kernel reboot so the ramoops console log in
+ * RAM survives a normal reboot and a boot that never completes,
+ * not only a panic. Without this the restart driver asks the PMIC
+ * for a hard reset, RAM is cleared and pstore comes up empty.
+ */
+&soc {
+	restart@10ac000 {
+		qcom,force-warm-reboot;
+	};
+};
+
 &pm660_vadc {
 
 	chan@12 {
