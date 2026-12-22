@@ -161,6 +161,11 @@
 	adsp_region {
 		size = <0 0xc00000>;
 	};
+
+	/* Stock size; the CAF pool is 208 MB and the heap stays empty. */
+	secure_display_region {
+		size = <0 0x5c00000>;
+	};
 };
 
 /* Secure DSP ion heap for the fingerprint HAL. */
