@@ -860,6 +860,23 @@
 	/delete-node/ kgsl_iommu_test_device;
 };
 
+/*
+ * Test devices with no driver bound on this board: the eight
+ * SMP2P GPIO test nodes and the two apps IOMMU test devices.
+ */
+&soc {
+	/delete-node/ qcom,smp2pgpio_test_smp2p_1_in;
+	/delete-node/ qcom,smp2pgpio_test_smp2p_1_out;
+	/delete-node/ qcom,smp2pgpio_test_smp2p_2_in;
+	/delete-node/ qcom,smp2pgpio_test_smp2p_2_out;
+	/delete-node/ qcom,smp2pgpio_test_smp2p_5_in;
+	/delete-node/ qcom,smp2pgpio_test_smp2p_5_out;
+	/delete-node/ qcom,smp2pgpio_test_smp2p_15_in;
+	/delete-node/ qcom,smp2pgpio_test_smp2p_15_out;
+	/delete-node/ apps_iommu_test_device;
+	/delete-node/ apps_iommu_coherent_test_device;
+};
+
 &msm_gpu {
 	/delete-node/ qcom,gpu-coresights;
 };
