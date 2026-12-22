@@ -289,8 +289,16 @@
 	};
 
 };
-&pm660_pdphy {
-	status = "disabled";
+/*
+ * No USB Power Delivery PHY on this phone: the port is
+ * micro-USB, not Type-C, so the PM660 PD PHY node goes.
+ * The qcom pmic overlay in the dtbo still writes its
+ * supplies and the Type-C extcon slots, so the overlay
+ * redirects those blocks to dummy sinks and writes the
+ * real usb0 setting itself; see the overlay file.
+ */
+&pm660_0 {
+	/delete-node/ qcom,usb-pdphy@1700;
 };
 
 /* Modem memshare: do not allocate at boot on this board. */

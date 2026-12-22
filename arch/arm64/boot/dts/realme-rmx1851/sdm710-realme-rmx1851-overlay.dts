@@ -71,26 +71,41 @@
  * external bq27541 is the fitted gauge.
  */
 /*
- * Dummy sink for the xo thermal zones. The board file deletes
- * both zones from the base tree, but the pmic overlay below adds
- * their trips and cooling-maps back as disabled shells, and a
- * plugin overlay cannot delete a base-tree label. Redirecting
- * the thermal_zones label to a dummy node defined here makes
- * those additions land in the dummy at compile time, where
- * /delete-node/ works because the label is local to this file.
- * The pmic overlay has no other thermal_zones block, so no
- * real zone is caught by the redirect.
+ * Dummy sinks for the xo thermal zones, usb0 and the PM660
+ * PD PHY. The board file deletes both xo zones and the PD
+ * PHY node from the base tree, but the pmic overlay below
+ * adds the xo trips and cooling-maps back as disabled
+ * shells, writes the PD PHY supplies and sets the usb0
+ * extcon list with the PD PHY in the Type-C slots, and a
+ * plugin overlay cannot delete a base-tree label.
+ * Redirecting those three labels to dummy nodes defined
+ * here makes the additions land in the dummies at compile
+ * time, where /delete-node/ works because the labels are
+ * local to this file. The pmic overlay has no other
+ * thermal_zones, usb0 or pm660_pdphy block, so no real
+ * node is caught by the redirect. The real usb0 setting
+ * is written in the usb0 block further down.
  */
 / {
 	xo_therm_sink: xo-therm-sink {
 	};
+	usb0_sink: usb0-sink {
+	};
+	pdphy_sink: pdphy-sink {
+	};
 };
 
 #define thermal_zones xo_therm_sink
+#define usb0 usb0_sink
+#define pm660_pdphy pdphy_sink
 #include "../qcom/sdm670-pmic-overlay.dtsi"
+#undef pm660_pdphy
+#undef usb0
 #undef thermal_zones
 
 /delete-node/ &xo_therm_sink;
+/delete-node/ &usb0_sink;
+/delete-node/ &pdphy_sink;
 
 /* The external bq27541 is the gauge, so the PMIC FG node goes. */
 /delete-node/ &pm660_fg;
@@ -113,7 +128,6 @@
 	qcom,pm660usbtemp-vadc = <&pm660_vadc>;//usb temp
 	qcom,float-option = <1>;
 
-	qcom,oppo-pps-usbpd-detection = <&pm660_pdphy>;
 	//for oppo chg framework:
 	qcom,input_current_charger_ma = <2000>;
 	qcom,input_current_usb_ma = <500>;
@@ -266,9 +280,21 @@
 
 /*
  * USB is micro-USB, not USB-C: high-speed only through the QUSB
- * phy plus the nop phy.
+ * phy plus the nop phy. The extcon list, vbus supply and
+ * no-vbus line are the qcom pmic overlay values, written here
+ * because that overlay block went to the usb0 sink above. The
+ * first two extcon slots were the PD PHY Type-C entries and
+ * stay empty so the EUD entry and the charger vbus/id entries
+ * keep their indices. connector-type-uAB tells the dwc3
+ * driver the port is micro-USB, so it reads the charger slots
+ * directly instead of the empty Type-C slots.
  */
 &usb0 {
+	extcon = <0>, <0>, <&eud>, <&pm660_charger>, <&pm660_charger>;
+	vbus_dwc3-supply = <&smb2_vbus>;
+	qcom,no-vbus-vote-with-type-C;
+	qcom,connector-type-uAB;
+
 	dwc3@a600000 {
 		maximum-speed = "high-speed";
 	};
