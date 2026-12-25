@@ -1932,6 +1932,19 @@ static int _smblib_vbus_regulator_enable(struct regulator_dev *rdev)
 	int rc;
 	struct oplus_chg_chip *chip = g_oplus_chip;
 
+	/*
+	 * On a warm reboot the shdn command bit stays set and otg
+	 * softstart never starts, so a pendrive gets no power in
+	 * recovery. A cold boot leaves the bit clear and otg works.
+	 * Clear it before enabling otg.
+	 */
+	rc = smblib_masked_write(chg, SHDN_CMD_REG, SHDN_CMD_BIT, 0);
+	if (rc < 0) {
+		smblib_err(chg, "Couldn't clear SHDN_CMD_REG rc=%d\n", rc);
+		return rc;
+	}
+	usleep_range(10000, 11000);
+
 	smblib_dbg(chg, PR_OTG, "halt 1 in 8 mode\n");
 	rc = smblib_masked_write(chg, OTG_ENG_OTG_CFG_REG,
 				 ENG_BUCKBOOST_HALT1_8_MODE_BIT,
