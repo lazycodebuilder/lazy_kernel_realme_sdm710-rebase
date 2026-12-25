@@ -48,6 +48,39 @@
 
 static ProjectInfoOCDT *g_project = NULL;
 
+/*
+ * Purana naksha, Android P aur Q wala.
+ * Project number sabse pehle hai, offset 0 par.
+ * Naye nakse me pehle Version hai, offset 0 par.
+ * Project number offset 4 par hai.
+ * Dono ek hi SMEM jagah se padhe jate hain.
+ */
+struct project_info_old_cdt {
+	unsigned int nproject;		/* offset 0 */
+	unsigned char nmodem;		/* offset 4 */
+	unsigned char noperator;	/* offset 5 */
+	unsigned char npcbversion;	/* offset 6 */
+	unsigned char noppobootmode;	/* offset 7 */
+	unsigned char npmicocp[4];	/* offset 8 */
+};
+
+static struct project_info_old_cdt *g_project_old;
+
+static bool is_old_cdt_layout(void)
+{
+	if (!g_project)
+		return false;
+
+	/*
+	 * Version sahi ho to naya naksha hai.
+	 * Version 1 aur 2 naye nakse ke naam hain.
+	 * Purane me offset 0 par project number hota hai.
+	 * Wo 18621 jaisa bada number hota hai.
+	 */
+	return g_project->Version != OCDT_VERSION_1_0 &&
+		g_project->Version != OCDT_VERSION_2_0;
+}
+
 static struct pcb_match pcb_str[] = {
     {.version=PRE_EVB1, .str="PRE_EVB1"},
     {.version=PRE_EVB2, .str="PRE_EVB2"},
@@ -94,6 +127,7 @@ static struct pcb_match pcb_str[] = {
 struct proc_dir_entry *oppo_info = NULL;
 struct proc_dir_entry *oppo_info_temp = NULL;
 
+
 static void init_project_version(void)
 {
     /*for qcom's smem*/
@@ -131,6 +165,11 @@ static void init_project_version(void)
             g_project = NULL;
             return;
         }
+        if (is_old_cdt_layout()) {
+            g_project_old = (struct project_info_old_cdt *)smem_addr;
+            pr_err("KE Project:%d, old cdt layout\n",
+                g_project_old->nproject);
+        } else {
 
         do {
             if(pcb_str[index].version == g_project->nDataSCDT.PCB){
@@ -151,6 +190,7 @@ static void init_project_version(void)
             g_project->nDataSCDT.PmicOcp[3],
             g_project->nDataSCDT.PmicOcp[4],
             g_project->nDataSCDT.PmicOcp[5]);
+        }
     }
 
     if(is_new_cdt()){
@@ -205,7 +245,11 @@ unsigned int get_project(void)
 {
     init_project_version();
 
-    return g_project? g_project->nDataBCDT.ProjectNo : 0;
+    if (!g_project)
+        return 0;
+    if (is_old_cdt_layout())
+        return g_project_old->nproject;
+    return g_project->nDataBCDT.ProjectNo;
 }
 EXPORT_SYMBOL(get_project);
 
@@ -230,7 +274,11 @@ unsigned int get_PCB_Version(void)
 {
     init_project_version();
 
-    return g_project? g_project->nDataSCDT.PCB:-EINVAL;
+    if (!g_project)
+        return -EINVAL;
+    if (is_old_cdt_layout())
+        return g_project_old->npcbversion;
+    return g_project->nDataSCDT.PCB;
 }
 EXPORT_SYMBOL(get_PCB_Version);
 
@@ -238,7 +286,11 @@ unsigned int get_Oppo_Boot_Mode(void)
 {
     init_project_version();
 
-    return g_project?g_project->nDataSCDT.OppoBootMode:0;
+    if (!g_project)
+        return 0;
+    if (is_old_cdt_layout())
+        return g_project_old->noppobootmode;
+    return g_project->nDataSCDT.OppoBootMode;
 }
 EXPORT_SYMBOL(get_Oppo_Boot_Mode);
 
@@ -246,8 +298,12 @@ int32_t get_Modem_Version(void)
 {
     init_project_version();
 
+    if (!g_project)
+        return -EINVAL;
+    if (is_old_cdt_layout())
+        return g_project_old->nmodem;
     /*cdt return modem,ocdt return RF*/
-    return g_project?g_project->nDataSCDT.RF:-EINVAL;
+    return g_project->nDataSCDT.RF;
 }
 EXPORT_SYMBOL(get_Modem_Version);
 
@@ -255,8 +311,12 @@ int32_t get_Operator_Version(void)
 {
     init_project_version();
 
+    if (!g_project)
+        return -EINVAL;
+    if (is_old_cdt_layout())
+        return g_project_old->noperator;
     if(!is_new_cdt())
-        return g_project?g_project->nDataSCDT.Operator:-EINVAL;
+        return g_project->nDataSCDT.Operator;
     else
         return -EINVAL;
 }
@@ -303,6 +363,18 @@ unsigned int get_eng_version(void)
 {
     init_project_version();
 
+    if (g_project && is_old_cdt_layout()) {
+        char *substr = strstr(boot_command_line, "eng_version=");
+        unsigned int version = 0;
+        int i;
+
+        if (!substr)
+            return 0;
+        substr += strlen("eng_version=");
+        for (i = 0; substr[i] >= '0' && substr[i] <= '9' && i < 3; i++)
+            version = version * 10 + substr[i] - '0';
+        return version;
+    }
     return g_project?g_project->nDataECDT.Version:-EINVAL;
 }
 EXPORT_SYMBOL(get_eng_version);
@@ -339,6 +411,8 @@ bool is_confidential(void)
 {
     init_project_version();
 
+    if (g_project && is_old_cdt_layout())
+        return !strstr(boot_command_line, "is_confidential=0");
     return g_project?g_project->nDataECDT.Is_confidential:-EINVAL;
 }
 EXPORT_SYMBOL(is_confidential);
@@ -380,6 +454,12 @@ static void dump_ocp_info(struct seq_file *s)
     if (!g_project)
         return;
 
+    if (is_old_cdt_layout()) {
+        seq_printf(s, "ocp: %d 0x%x %d 0x%x",
+            g_project_old->npmicocp[0], g_project_old->npmicocp[1],
+            g_project_old->npmicocp[2], g_project_old->npmicocp[3]);
+        return;
+    }
     seq_printf(s, "ocp: %d 0x%x %d 0x%x %c %c",
         g_project->nDataSCDT.PmicOcp[0],
         g_project->nDataSCDT.PmicOcp[1],
@@ -403,7 +483,7 @@ static void dump_oppo_feature(struct seq_file *s)
 {
     init_project_version();
 
-    if (!g_project)
+    if (!g_project || is_old_cdt_layout())
         return;
 
     seq_printf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
@@ -590,7 +670,9 @@ unsigned int get_cdt_version(void)
 {
     init_project_version();
 
-    return g_project?g_project->Version:0;
+    if (!g_project || is_old_cdt_layout())
+        return 0;
+    return g_project->Version;
 }
 
 static int projects_open(struct inode *inode, struct file *file)
