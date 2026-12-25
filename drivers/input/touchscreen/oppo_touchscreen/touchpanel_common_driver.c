@@ -2423,6 +2423,15 @@ static ssize_t proc_fw_update_write(struct file *file, const char __user *page, 
         TPD_INFO("boot mode is MSM_BOOT_MODE__CHARGE,not need update tp firmware\n");
         return size;
     }
+#ifdef CONFIG_TOUCHPANEL_MTK_PLATFORM
+    if (ts->boot_mode == RECOVERY_BOOT)
+#else
+    if (ts->boot_mode == MSM_BOOT_MODE__RECOVERY)
+#endif
+    {
+        TPD_INFO("boot mode is recovery, headfile firmware already loaded, skip second reload\n");
+        return size;
+    }
 
     if (copy_from_user(buf, page, size)) {
         TPD_INFO("%s: read proc input error.\n", __func__);
