@@ -195,17 +195,18 @@ static int panic_wdog_handler(struct notifier_block *this,
 {
 	struct msm_watchdog_data *wdog_dd = container_of(this,
 				struct msm_watchdog_data, panic_blk);
-	if (panic_timeout == 0) {
-		__raw_writel(0, wdog_dd->base + WDT0_EN);
-		/* Make sure watchdog is enabled before notifying the caller */
-		mb();
-	} else {
-		__raw_writel(WDT_HZ * (panic_timeout + 10),
-				wdog_dd->base + WDT0_BARK_TIME);
-		__raw_writel(WDT_HZ * (panic_timeout + 10),
-				wdog_dd->base + WDT0_BITE_TIME);
-		__raw_writel(1, wdog_dd->base + WDT0_RST);
-	}
+	/*
+	 * Disable the hardware watchdog outright on panic. Extending
+	 * bark and bite only moved the hard reset later, and the
+	 * panic path (CPU stop, notifiers, kmsg dump and the panic
+	 * timeout wait) still raced the bite when every CPU was
+	 * stuck; the bite won, DDR retrained and the ramoops log
+	 * was lost. With the watchdog off there is no bite left to
+	 * race, so the warm reset in msm_restart_prepare() is the
+	 * only reset that can run and the log survives in pstore.
+	 */
+	__raw_writel(0, wdog_dd->base + WDT0_EN);
+	mb();
 	return NOTIFY_DONE;
 }
 
@@ -551,6 +552,16 @@ static irqreturn_t wdog_bark_handler(int irq, void *dev_id)
 	unsigned long nanosec_rem;
 	unsigned long long t = sched_clock();
 
+	/*
+	 * Stop the bite before the dumps below. Bite is only three
+	 * seconds after bark, and the dumps plus the panic path do
+	 * not finish inside that window when the CPUs are stuck, so
+	 * the hardware bite hard reset the phone mid panic and the
+	 * ramoops log was lost. The recover path below re-enables
+	 * the watchdog if the pet thread turns out to be alive.
+	 */
+	__raw_writel(0, wdog_dd->base + WDT0_EN);
+	mb();
 	nanosec_rem = do_div(t, 1000000000);
 	dev_info(wdog_dd->dev, "Watchdog bark! Now = %lu.%06lu\n",
 			(unsigned long) t, nanosec_rem / 1000);
@@ -568,6 +579,13 @@ static irqreturn_t wdog_bark_handler(int irq, void *dev_id)
 #ifdef OPLUS_BUG_STABILITY
 /*print more info about cpu the wdog on */
 	if (try_to_recover_pending(wdog_dd->watchdog_task)) {
+		uint32_t val = BIT(EN);
+
+		if (wdog_dd->wakeup_irq_enable)
+			val |= BIT(UNMASKED_INT_EN);
+		__raw_writel(val, wdog_dd->base + WDT0_EN);
+		__raw_writel(1, wdog_dd->base + WDT0_RST);
+		mb();
 		pet_watchdog(wdog_dd);
 		return IRQ_HANDLED;
 	}
