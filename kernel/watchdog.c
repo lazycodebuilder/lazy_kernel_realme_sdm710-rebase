@@ -349,8 +349,12 @@ static enum hrtimer_restart watchdog_timer_fn(struct hrtimer *hrtimer)
 			smp_processor_id(), duration,
 			current->comm, task_pid_nr(current));
 
-		if (softlockup_panic)
-			msm_trigger_wdog_bite();
+		/*
+		 * Do not trigger a watchdog bite here. The bite is a hard
+		 * reset that fires before the panic below can run, so the
+		 * warm reset never happens and the ramoops log is lost.
+		 * Panic alone takes the warm path and keeps the log.
+		 */
 		__this_cpu_write(softlockup_task_ptr_saved, current);
 		print_modules();
 		print_irqtrace_events(current);
